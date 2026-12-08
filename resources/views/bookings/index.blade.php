@@ -101,7 +101,7 @@
                                 </span>
                             </td>
                             <td class="px-6 py-4 font-bold text-slate-900">
-                                ₹{{ number_format($b->total_estimated_amount, 2) }}
+                                {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($b->total_estimated_amount, 2) }}
                             </td>
                             <td class="px-6 py-4 text-right space-x-2">
                                 @if ($b->booking_status === 'allocated' || ($b->booking_status === 'confirmed' && $b->assigned_vehicle_id))

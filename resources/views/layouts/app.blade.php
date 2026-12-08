@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Dashboard') | thrumble.car-rental</title>
+    <title>@yield('title', 'Dashboard') | {{ config('branding.name') }}</title>
     <!-- Tailwind CSS & Alpine & Chart.js -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,12 +19,16 @@
             <!-- Brand / Logo -->
             <div class="h-16 flex items-center px-6 bg-slate-950 border-b border-slate-800">
                 <div class="flex items-center space-x-3">
-                    <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-extrabold text-base shadow-md">
-                        TC
-                    </div>
+                    @if(config('branding.logo'))
+                        <img src="{{ asset(config('branding.logo')) }}" alt="{{ config('branding.name') }}" class="w-9 h-9 rounded-lg object-contain">
+                    @else
+                        <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-extrabold text-base shadow-md">
+                            {{ strtoupper(substr(config('branding.name'), 0, 2)) }}
+                        </div>
+                    @endif
                     <div>
-                        <h1 class="text-white font-extrabold text-sm tracking-wide">thrumble.car-rental</h1>
-                        <p class="text-[10px] text-indigo-400 font-bold uppercase tracking-wider">Agra Car Rental Service</p>
+                        <h1 class="text-white font-extrabold text-sm tracking-wide">{{ config('branding.name') }}</h1>
+                        <p class="text-[10px] text-indigo-400 font-bold uppercase tracking-wider">{{ config('branding.tagline') }}</p>
                     </div>
                 </div>
             </div>
@@ -38,7 +42,7 @@
                     </span>
                 </div>
                 <div class="text-slate-200 font-medium mt-1 truncate">{{ auth()->user()->name ?? 'User' }}</div>
-                <div class="text-[11px] text-slate-400">Agra Sanjay Place Hub · AGR-HQ</div>
+                <div class="text-[11px] text-slate-400">{{ auth()->user()->branch->name ?? \App\Support\CountryProfile::city() . ' HQ Hub' }}@if(auth()->user()->branch?->code) · {{ auth()->user()->branch->code }}@endif</div>
             </div>
 
             <!-- Role-Tailored Navigation Links -->
@@ -176,7 +180,7 @@
 
                     <a href="{{ route('billing.invoices') }}" class="flex items-center px-3 py-2 rounded-lg text-sm font-medium transition {{ request()->routeIs('billing.invoices*') ? 'bg-indigo-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300' }}">
                         <svg class="w-5 h-5 mr-3 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        GST Tax Invoices
+                        {{ \App\Support\CountryProfile::taxLabel() }} Tax Invoices
                     </a>
 
                     <a href="{{ route('billing.deposits') }}" class="flex items-center px-3 py-2 rounded-lg text-sm font-medium transition {{ request()->routeIs('billing.deposits*') ? 'bg-indigo-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300' }}">
@@ -242,7 +246,7 @@
                 <div class="flex items-center space-x-4">
                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-100">
                         <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mr-1.5"></span>
-                        GST Active (18% / 5%)
+                        {{ \App\Support\CountryProfile::taxLabel() }} Active ({{ \App\Support\CountryProfile::taxRate() }}%)
                     </span>
                     @if (!auth()->user()->isDriver())
                         <a href="{{ route('bookings.create') }}" class="inline-flex items-center px-3.5 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs transition">
@@ -295,13 +299,33 @@
             <!-- Footer Credits -->
             <footer class="px-8 py-4 border-t border-slate-200 bg-white text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
                 <div>
-                    <span class="font-semibold text-slate-700">thrumble.car-rental</span> · Demo: Agra Car Rental Service, 307, Prateek Centre, Sanjay Place, Agra 282002
+                    <span class="font-semibold text-slate-700">{{ config('branding.footer.copyright') ?: ('© ' . date('Y') . ' ' . config('branding.name')) }}</span>
                 </div>
+                @if(config('branding.footer.show_credits') && (config('branding.footer.credit_text') || config('branding.footer.secondary_credit_text')))
                 <div class="flex items-center gap-3">
-                    <span>Developed by <a href="https://www.attrixtech.com" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline font-medium">Attrix Technologies</a></span>
-                    <span class="text-slate-300">|</span>
-                    <span>Marketing by <a href="https://www.infusionn.in" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline font-medium">infusionn Pvt. Ltd.</a></span>
+                    @if(config('branding.footer.credit_text'))
+                        <span>
+                            @if(config('branding.footer.credit_url'))
+                                <a href="{{ config('branding.footer.credit_url') }}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline font-medium">{{ config('branding.footer.credit_text') }}</a>
+                            @else
+                                {{ config('branding.footer.credit_text') }}
+                            @endif
+                        </span>
+                    @endif
+                    @if(config('branding.footer.credit_text') && config('branding.footer.secondary_credit_text'))
+                        <span class="text-slate-300">|</span>
+                    @endif
+                    @if(config('branding.footer.secondary_credit_text'))
+                        <span>
+                            @if(config('branding.footer.secondary_credit_url'))
+                                <a href="{{ config('branding.footer.secondary_credit_url') }}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline font-medium">{{ config('branding.footer.secondary_credit_text') }}</a>
+                            @else
+                                {{ config('branding.footer.secondary_credit_text') }}
+                            @endif
+                        </span>
+                    @endif
                 </div>
+                @endif
             </footer>
         </div>
     </div>

@@ -49,8 +49,8 @@
                                 <div class="text-[11px] text-slate-400">Badge: {{ $d->badge_number ?? 'Verified' }}</div>
                             </td>
                             <td class="px-6 py-4">
-                                <span class="font-bold text-slate-900">₹{{ number_format($d->daily_bata_rate, 0) }}</span>
-                                <span class="text-slate-400">/day · ₹{{ number_format($d->night_bata_rate, 0) }} /night</span>
+                                <span class="font-bold text-slate-900">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($d->daily_bata_rate, 0) }}</span>
+                                <span class="text-slate-400">/day · {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($d->night_bata_rate, 0) }} /night</span>
                             </td>
                             <td class="px-6 py-4">
                                 <div class="font-bold text-amber-500">★ {{ $d->rating }}</div>

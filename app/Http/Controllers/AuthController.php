@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
+use App\Support\CountryProfile;
 
 class AuthController extends Controller
 {
@@ -45,14 +46,14 @@ class AuthController extends Controller
     public function quickLogin(Request $request, string $role)
     {
         $emailMap = [
-            'admin' => 'admin@agracarrental.in',
-            'fleet' => 'fleet@agracarrental.in',
-            'staff' => 'staff@agracarrental.in',
-            'driver' => 'driver@agracarrental.in',
-            'customer' => 'customer@agracarrental.in',
+            'admin' => CountryProfile::demoEmail('admin'),
+            'fleet' => CountryProfile::demoEmail('fleet'),
+            'staff' => CountryProfile::demoEmail('staff'),
+            'driver' => CountryProfile::demoEmail('driver'),
+            'customer' => CountryProfile::demoEmail('customer'),
         ];
 
-        $email = $emailMap[$role] ?? 'admin@agracarrental.in';
+        $email = $emailMap[$role] ?? CountryProfile::demoEmail('admin');
         $user = User::where('email', $email)->first();
 
         if ($user) {

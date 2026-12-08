@@ -33,7 +33,7 @@
             </div>
             <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100 text-center">
                 <span class="text-[10px] uppercase font-bold text-indigo-400 block">Total Batas Earned</span>
-                <span class="font-bold font-mono text-indigo-700 text-sm">₹{{ number_format($totalAllowancesEarned, 0) }}</span>
+                <span class="font-bold font-mono text-indigo-700 text-sm">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($totalAllowancesEarned, 0) }}</span>
             </div>
         </div>
     </div>
@@ -145,7 +145,7 @@
                             <div class="text-[11px] text-slate-400">Duty Date: {{ $alw->duty_date->format('d M Y') }}</div>
                         </div>
                         <div class="text-right">
-                            <div class="font-mono font-bold text-emerald-700">+₹{{ number_format($alw->amount, 2) }}</div>
+                            <div class="font-mono font-bold text-emerald-700">+{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($alw->amount, 2) }}</div>
                             <span class="text-[10px] font-semibold text-emerald-600">✓ Settled</span>
                         </div>
                     </div>

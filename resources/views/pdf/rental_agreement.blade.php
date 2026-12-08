@@ -19,13 +19,14 @@
     </style>
 </head>
 <body>
+    @php($cur = $booking->company->currency_symbol ?? \App\Support\CountryProfile::currencySymbol())
     <div class="header">
         <table style="width: 100%;">
             <tr>
                 <td>
-                    <div class="company-name">{{ $booking->company->name ?? 'Agra Car Rental Service' }}</div>
-                    <div>{{ $booking->company->address ?? '307, Prateek Centre, Sanjay Place, Agra 282002' }}</div>
-                    <div>GSTIN: {{ $booking->company->gstin ?? 'xxxxx' }} | Contact: {{ $booking->company->phone ?? 'xxxxx' }}</div>
+                    <div class="company-name">{{ $booking->company->name ?? config('branding.name') }}</div>
+                    <div>{{ $booking->company->address ?? \App\Support\CountryProfile::fullAddress() }}</div>
+                    <div>{{ \App\Support\CountryProfile::taxIdLabel() }}: {{ $booking->company->gstin ?? \App\Support\CountryProfile::taxId() }} | Contact: {{ $booking->company->phone ?? \App\Support\CountryProfile::phone() }}</div>
                 </td>
                 <td style="text-align: right; vertical-align: top;">
                     <h2 style="margin: 0; color: #4f46e5; font-size: 20px;">RENTAL AGREEMENT</h2>
@@ -72,17 +73,17 @@
             <tr>
                 <td><strong>{{ $booking->rentalType->name }}</strong> — {{ $booking->category->name }}</td>
                 <td>{{ $booking->category->free_km_per_day * ceil(max(1, $booking->pickup_datetime->diffInHours($booking->return_datetime)) / 24) }} km</td>
-                <td>₹{{ number_format($booking->category->excess_km_rate, 2) }}/km</td>
-                <td>₹{{ number_format($booking->security_deposit_amount, 2) }}</td>
-                <td style="text-align: right; font-weight: bold;">₹{{ number_format($booking->total_estimated_amount, 2) }}</td>
+                <td>{{ $cur }}{{ number_format($booking->category->excess_km_rate, 2) }}/km</td>
+                <td>{{ $cur }}{{ number_format($booking->security_deposit_amount, 2) }}</td>
+                <td style="text-align: right; font-weight: bold;">{{ $cur }}{{ number_format($booking->total_estimated_amount, 2) }}</td>
             </tr>
         </tbody>
     </table>
 
     <div class="section-title">Legal Terms & Operational Undertaking</div>
     <div class="terms">
-        <p>1. <strong>Authorized Driver & Legality:</strong> The Renter agrees that only individuals holding a verified and valid Indian or International driving license shall operate the vehicle. Sub-leasing, racing, commercial haulage, or driving under the influence of alcohol/narcotics is strictly prohibited.</p>
-        <p>2. <strong>Speed Limits & Traffic Challans:</strong> The maximum allowable speed is 100 km/h on expressways and 80 km/h on highways. All speeding penalties, e-challans, and toll violations incurred during the rental tenure are the sole liability of the Renter.</p>
+        <p>1. <strong>Authorized Driver & Legality:</strong> The Renter agrees that only individuals holding a verified and valid local or International driving license shall operate the vehicle. Sub-leasing, racing, commercial haulage, or driving under the influence of alcohol/narcotics is strictly prohibited.</p>
+        <p>2. <strong>Speed Limits & Traffic Citations:</strong> The Renter agrees to abide by all posted speed limits and traffic regulations. All speeding penalties, traffic citations, and toll violations incurred during the rental tenure are the sole liability of the Renter.</p>
         <p>3. <strong>Damage & Security Deposit Forfeiture:</strong> The vehicle must be returned in the same condition as received at handover. In the event of new dents, scratches, glass damage, or fuel shortfall, the repair and refueling expenses shall be directly adjusted against the Escrow Security Deposit. Shortfalls exceeding the deposit amount shall be payable immediately.</p>
         <p>4. <strong>Late Return Policy:</strong> A grace period of 60 minutes is permitted. Extensions must be requested and approved in writing 4 hours prior to scheduled return; unauthorized late returns will be billed at standard hourly excess rates.</p>
     </div>
@@ -92,15 +93,18 @@
             <td>
                 <div>Renter's Digital / Physical Signature:</div>
                 <div style="margin-top: 25px; font-weight: bold;">{{ $booking->customer->name }}</div>
-                <div style="font-size: 9px; color: #64748b;">Accepted via thrumble.car-rental Digital Dispatch Desk</div>
+                <div style="font-size: 9px; color: #64748b;">Accepted via {{ config('branding.name') }} Digital Dispatch Desk</div>
             </td>
             <td>
-                <div>For {{ $booking->company->name ?? 'Agra Car Rental Service' }}:</div>
+                <div>For {{ $booking->company->name ?? config('branding.name') }}:</div>
                 <div style="margin-top: 25px; font-weight: bold;">Authorized Dispatch Officer</div>
                 <div style="font-size: 9px; color: #64748b;">{{ $booking->branch->name }}</div>
             </td>
         </tr>
     </table>
+    @if(config('branding.powered_by'))
+        <div style="margin-top: 20px; text-align: center; font-size: 9px; color: #94a3b8;">{{ config('branding.powered_by') }}</div>
+    @endif
 </body>
 </html>
 

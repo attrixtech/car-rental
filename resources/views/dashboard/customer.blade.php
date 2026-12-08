@@ -77,7 +77,7 @@
                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
                     <span class="text-[10px] uppercase font-bold text-slate-400">Escrow Security Deposit</span>
                     <div class="font-mono text-base font-bold text-slate-900 mt-1">
-                        ₹{{ number_format($activeBooking->security_deposit_amount, 2) }}
+                        {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($activeBooking->security_deposit_amount, 2) }}
                     </div>
                     <div class="text-emerald-700 font-semibold text-[11px] mt-0.5">Status: HELD IN ESCROW</div>
                     <div class="text-slate-400 text-[10px] mt-1">Refunded immediately upon return inspection.</div>
@@ -129,7 +129,7 @@
                             <div class="text-[11px] text-slate-400">Date: {{ $inv->invoice_date->format('d M Y') }}</div>
                         </div>
                         <div class="flex items-center space-x-3">
-                            <span class="font-mono font-bold text-slate-900">₹{{ number_format($inv->total_amount, 2) }}</span>
+                            <span class="font-mono font-bold text-slate-900">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($inv->total_amount, 2) }}</span>
                             <a href="{{ route('operations.invoice.pdf', $inv->id) }}" target="_blank" class="text-indigo-600 font-bold hover:underline">PDF</a>
                         </div>
                     </div>

@@ -4,6 +4,7 @@
 @section('page-title', 'Customer Security Deposits (Escrow Liabilities)')
 
 @section('content')
+@php($cur = \App\Support\CountryProfile::currencySymbol())
 <div class="space-y-6">
     <!-- Notice Banner -->
     <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-amber-900 text-xs flex items-center justify-between shadow-xs">
@@ -49,13 +50,13 @@
                                 <div class="text-[11px] text-slate-400">{{ $d->customer->phone }}</div>
                             </td>
                             <td class="px-6 py-4 font-mono font-bold text-slate-900">
-                                ₹{{ number_format($d->deposit_amount, 2) }}
+                                {{ $cur }}{{ number_format($d->deposit_amount, 2) }}
                             </td>
                             <td class="px-6 py-4 font-mono font-semibold {{ $d->deductions_amount > 0 ? 'text-rose-600' : 'text-slate-400' }}">
-                                ₹{{ number_format($d->deductions_amount, 2) }}
+                                {{ $cur }}{{ number_format($d->deductions_amount, 2) }}
                             </td>
                             <td class="px-6 py-4 font-mono font-semibold {{ $d->refunded_amount > 0 ? 'text-emerald-600' : 'text-slate-400' }}">
-                                ₹{{ number_format($d->refunded_amount, 2) }}
+                                {{ $cur }}{{ number_format($d->refunded_amount, 2) }}
                             </td>
                             <td class="px-6 py-4">
                                 @php
@@ -122,7 +123,9 @@
 @push('scripts')
 <script>
 function openRefundModal(depositId, depositNumber, refundAmount) {
-    document.getElementById('refundDescription').innerText = `Issuing escrow refund of ₹${Number(refundAmount).toLocaleString('en-IN')} for deposit ${depositNumber}.`;
+    const currencySymbol = @json(\App\Support\CountryProfile::currencySymbol());
+    const currencyLocale = @json(str_replace('_', '-', \App\Support\CountryProfile::currencyLocale()));
+    document.getElementById('refundDescription').innerText = `Issuing escrow refund of ${currencySymbol}${Number(refundAmount).toLocaleString(currencyLocale)} for deposit ${depositNumber}.`;
     document.getElementById('refundForm').action = `/deposits/${depositId}/refund`;
     document.getElementById('refundModal').classList.remove('hidden');
 }

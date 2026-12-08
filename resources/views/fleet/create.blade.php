@@ -96,12 +96,12 @@
                 </div>
 
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Daily Rental Tariff (₹) *</label>
+                    <label class="block font-semibold text-slate-700 mb-1">Daily Rental Tariff ({{ \App\Support\CountryProfile::currencySymbol() }}) *</label>
                     <input type="number" name="daily_rental_price" value="2500" min="100" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
                 </div>
 
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Hourly Tariff (₹)</label>
+                    <label class="block font-semibold text-slate-700 mb-1">Hourly Tariff ({{ \App\Support\CountryProfile::currencySymbol() }})</label>
                     <input type="number" name="hourly_rental_price" value="200" min="10" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-600 focus:outline-none">
                 </div>
 

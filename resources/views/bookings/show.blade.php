@@ -195,29 +195,29 @@
                 <div class="space-y-2.5 text-xs">
                     <div class="flex justify-between text-slate-500">
                         <span>Base Rental:</span>
-                        <span class="font-medium text-slate-800">₹{{ number_format($booking->base_rental_amount, 2) }}</span>
+                        <span class="font-medium text-slate-800">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($booking->base_rental_amount, 2) }}</span>
                     </div>
                     @if ($booking->driver_allowance_amount > 0)
                         <div class="flex justify-between text-slate-500">
                             <span>Chauffeur Bata:</span>
-                            <span class="font-medium text-slate-800">₹{{ number_format($booking->driver_allowance_amount, 2) }}</span>
+                            <span class="font-medium text-slate-800">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($booking->driver_allowance_amount, 2) }}</span>
                         </div>
                     @endif
                     <div class="flex justify-between text-slate-500">
                         <span>GST ({{ $booking->rentalType->gst_rate_percent }}%):</span>
-                        <span class="font-medium text-slate-800">₹{{ number_format($booking->tax_amount, 2) }}</span>
+                        <span class="font-medium text-slate-800">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($booking->tax_amount, 2) }}</span>
                     </div>
 
                     <div class="pt-3 border-t border-slate-100 flex justify-between items-baseline">
                         <span class="font-bold text-slate-900 text-sm">Rental Total:</span>
-                        <span class="font-extrabold text-indigo-600 text-base">₹{{ number_format($booking->total_estimated_amount, 2) }}</span>
+                        <span class="font-extrabold text-indigo-600 text-base">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($booking->total_estimated_amount, 2) }}</span>
                     </div>
 
                     <!-- Escrow Security Deposit -->
                     <div class="mt-4 p-3.5 rounded-xl border {{ $booking->deposit?->status === 'refunded' ? 'bg-slate-50 border-slate-200' : 'bg-amber-50/80 border-amber-200' }}">
                         <div class="flex items-center justify-between font-bold text-xs text-amber-900">
                             <span>Escrow Security Deposit:</span>
-                            <span>₹{{ number_format($booking->security_deposit_amount, 2) }}</span>
+                            <span>{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($booking->security_deposit_amount, 2) }}</span>
                         </div>
                         <div class="flex items-center justify-between text-[11px] text-amber-700 mt-1">
                             <span>Status:</span>

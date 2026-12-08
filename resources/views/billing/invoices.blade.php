@@ -1,9 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'GST Tax Invoices')
-@section('page-title', 'GST Tax Invoices & Billing')
+@section('title', \App\Support\CountryProfile::taxLabel() . ' Tax Invoices')
+@section('page-title', \App\Support\CountryProfile::taxLabel() . ' Tax Invoices & Billing')
 
 @section('content')
+@php($cur = \App\Support\CountryProfile::currencySymbol())
 <div class="space-y-6">
     <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center space-x-1 overflow-x-auto text-xs font-semibold">
@@ -38,7 +39,7 @@
                         <th class="px-6 py-3.5">Date</th>
                         <th class="px-6 py-3.5">Customer</th>
                         <th class="px-6 py-3.5">Taxable Base</th>
-                        <th class="px-6 py-3.5">GST (Tax)</th>
+                        <th class="px-6 py-3.5">{{ \App\Support\CountryProfile::taxLabel() }} (Tax)</th>
                         <th class="px-6 py-3.5">Invoice Total</th>
                         <th class="px-6 py-3.5">Paid</th>
                         <th class="px-6 py-3.5">Balance Due</th>
@@ -57,12 +58,12 @@
                                 <div class="font-bold text-slate-800">{{ $inv->customer->name }}</div>
                                 <div class="text-[11px] text-slate-400">Booking #{{ $inv->booking->booking_number }}</div>
                             </td>
-                            <td class="px-6 py-4 font-mono">₹{{ number_format($inv->taxable_amount, 2) }}</td>
-                            <td class="px-6 py-4 font-mono text-slate-600">₹{{ number_format($inv->cgst_amount + $inv->sgst_amount + $inv->igst_amount, 2) }}</td>
-                            <td class="px-6 py-4 font-mono font-bold text-slate-900">₹{{ number_format($inv->total_amount, 2) }}</td>
-                            <td class="px-6 py-4 font-mono font-semibold text-emerald-700">₹{{ number_format($inv->paid_amount, 2) }}</td>
+                            <td class="px-6 py-4 font-mono">{{ $cur }}{{ number_format($inv->taxable_amount, 2) }}</td>
+                            <td class="px-6 py-4 font-mono text-slate-600">{{ $cur }}{{ number_format($inv->cgst_amount + $inv->sgst_amount + $inv->igst_amount, 2) }}</td>
+                            <td class="px-6 py-4 font-mono font-bold text-slate-900">{{ $cur }}{{ number_format($inv->total_amount, 2) }}</td>
+                            <td class="px-6 py-4 font-mono font-semibold text-emerald-700">{{ $cur }}{{ number_format($inv->paid_amount, 2) }}</td>
                             <td class="px-6 py-4 font-mono font-bold {{ $inv->balance_due > 0 ? 'text-rose-600' : 'text-slate-400' }}">
-                                ₹{{ number_format($inv->balance_due, 2) }}
+                                {{ $cur }}{{ number_format($inv->balance_due, 2) }}
                             </td>
                             <td class="px-6 py-4">
                                 @php

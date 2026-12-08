@@ -101,7 +101,7 @@
                                         <div class="font-bold text-xs text-slate-900">{{ $cat->name }}</div>
                                         <div class="text-[11px] text-slate-500 mt-0.5">{{ $cat->seating_capacity }} Seats · {{ $cat->free_km_per_day }} km/day</div>
                                     </div>
-                                    <div class="mt-2 text-xs font-bold text-indigo-700">₹{{ number_format($cat->base_daily_rate, 0) }}/day</div>
+                                    <div class="mt-2 text-xs font-bold text-indigo-700">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($cat->base_daily_rate, 0) }}/day</div>
                                 </label>
                             @endforeach
                         </div>
@@ -147,27 +147,27 @@
                         </div>
                         <div class="flex justify-between text-slate-500">
                             <span>Base Rental:</span>
-                            <span class="font-bold text-slate-800" x-text="'₹' + (pricing.base_rental_amount || 0).toLocaleString('en-IN')"></span>
+                            <span class="font-bold text-slate-800" x-text="currencySymbol + (pricing.base_rental_amount || 0).toLocaleString(currencyLocale)"></span>
                         </div>
                         <div class="flex justify-between text-slate-500" x-show="pricing.driver_allowance_amount > 0">
                             <span>Chauffeur Bata:</span>
-                            <span class="font-bold text-slate-800" x-text="'₹' + (pricing.driver_allowance_amount || 0).toLocaleString('en-IN')"></span>
+                            <span class="font-bold text-slate-800" x-text="currencySymbol + (pricing.driver_allowance_amount || 0).toLocaleString(currencyLocale)"></span>
                         </div>
                         <div class="flex justify-between text-slate-500">
-                            <span>GST (Tax):</span>
-                            <span class="font-bold text-slate-800" x-text="'₹' + (pricing.total_tax || 0).toLocaleString('en-IN')"></span>
+                            <span>{{ \App\Support\CountryProfile::taxLabel() }} (Tax):</span>
+                            <span class="font-bold text-slate-800" x-text="currencySymbol + (pricing.total_tax || 0).toLocaleString(currencyLocale)"></span>
                         </div>
 
                         <div class="pt-3 border-t border-slate-100 flex justify-between items-baseline">
                             <span class="text-sm font-bold text-slate-900">Rental Total:</span>
-                            <span class="text-lg font-extrabold text-indigo-600" x-text="'₹' + (pricing.total_estimated_amount || 0).toLocaleString('en-IN')"></span>
+                            <span class="text-lg font-extrabold text-indigo-600" x-text="currencySymbol + (pricing.total_estimated_amount || 0).toLocaleString(currencyLocale)"></span>
                         </div>
 
                         <!-- Escrow Security Deposit Badge -->
                         <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-amber-900 mt-2 space-y-1">
                             <div class="flex items-center justify-between font-bold text-xs">
                                 <span>Security Deposit:</span>
-                                <span x-text="'₹' + (pricing.security_deposit_amount || 0).toLocaleString('en-IN')"></span>
+                                <span x-text="currencySymbol + (pricing.security_deposit_amount || 0).toLocaleString(currencyLocale)"></span>
                             </div>
                             <p class="text-[10px] text-amber-700 leading-tight">
                                 Held in segregated Escrow Liability account. Fully refundable upon vehicle inspection.
@@ -192,6 +192,8 @@ function bookingWizard() {
     const defaultEnd = new Date(now.getTime() + 50 * 60 * 60 * 1000).toISOString().slice(0, 16);
 
     return {
+        currencySymbol: @json(\App\Support\CountryProfile::currencySymbol()),
+        currencyLocale: @json(str_replace('_', '-', \App\Support\CountryProfile::currencyLocale())),
         customerId: '',
         rentalTypeId: '{{ $rentalTypes->first()->id ?? 1 }}',
         categoryId: '{{ $categories->first()->id ?? 1 }}',

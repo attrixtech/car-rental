@@ -4,12 +4,15 @@
 @section('page-title', 'Tax Invoice — ' . $invoice->invoice_number)
 
 @section('content')
+@php($cur = $invoice->company->currency_symbol ?? \App\Support\CountryProfile::currencySymbol())
+@php($taxLabel = \App\Support\CountryProfile::taxLabel())
+@php($taxIdLabel = \App\Support\CountryProfile::taxIdLabel())
 <div class="max-w-4xl mx-auto space-y-6">
     <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-6">
         <!-- Top Invoice Meta -->
         <div class="flex items-center justify-between border-b border-slate-100 pb-4">
             <div>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-100">GST Tax Invoice</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-100">{{ $taxLabel }} Tax Invoice</span>
                 <h3 class="text-xl font-mono font-bold text-slate-900 mt-2">{{ $invoice->invoice_number }}</h3>
                 <p class="text-xs text-slate-500">Date: {{ $invoice->invoice_date->format('d M Y') }} · Due: {{ $invoice->due_date->format('d M Y') }}</p>
             </div>
@@ -26,8 +29,8 @@
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
                 <span class="font-bold uppercase text-[10px] text-slate-400">Supplier Details</span>
                 <div class="font-bold text-slate-800 text-sm">{{ $invoice->company->name }}</div>
-                <div class="text-slate-600">GSTIN: <span class="font-mono font-semibold">{{ $invoice->company->gstin ?? 'xxxxx' }}</span></div>
-                <div class="text-slate-500">{{ $invoice->company->address }}, {{ $invoice->company->city }}</div>
+                <div class="text-slate-600">{{ $taxIdLabel }}: <span class="font-mono font-semibold">{{ $invoice->company->gstin ?? \App\Support\CountryProfile::taxId() }}</span></div>
+                <div class="text-slate-500">{{ $invoice->company->address ?: \App\Support\CountryProfile::fullAddress() }}</div>
             </div>
 
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
@@ -46,11 +49,11 @@
                         <th class="px-4 py-3">Description</th>
                         <th class="px-4 py-3">SAC Code</th>
                         <th class="px-4 py-3">Qty</th>
-                        <th class="px-4 py-3">Rate (₹)</th>
-                        <th class="px-4 py-3">Taxable (₹)</th>
-                        <th class="px-4 py-3">GST Rate</th>
-                        <th class="px-4 py-3 text-right">Tax (₹)</th>
-                        <th class="px-4 py-3 text-right">Amount (₹)</th>
+                        <th class="px-4 py-3">Rate ({{ $cur }})</th>
+                        <th class="px-4 py-3">Taxable ({{ $cur }})</th>
+                        <th class="px-4 py-3">{{ $taxLabel }} Rate</th>
+                        <th class="px-4 py-3 text-right">Tax ({{ $cur }})</th>
+                        <th class="px-4 py-3 text-right">Amount ({{ $cur }})</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -59,11 +62,11 @@
                             <td class="px-4 py-3 font-semibold text-slate-800">{{ $item->item_description }}</td>
                             <td class="px-4 py-3 font-mono text-slate-500">{{ $item->sac_code }}</td>
                             <td class="px-4 py-3">{{ $item->quantity }}</td>
-                            <td class="px-4 py-3 font-mono">₹{{ number_format($item->unit_rate, 2) }}</td>
-                            <td class="px-4 py-3 font-mono">₹{{ number_format($item->total_amount, 2) }}</td>
+                            <td class="px-4 py-3 font-mono">{{ $cur }}{{ number_format($item->unit_rate, 2) }}</td>
+                            <td class="px-4 py-3 font-mono">{{ $cur }}{{ number_format($item->total_amount, 2) }}</td>
                             <td class="px-4 py-3">{{ $item->tax_rate }}%</td>
-                            <td class="px-4 py-3 font-mono text-right">₹{{ number_format($item->tax_amount, 2) }}</td>
-                            <td class="px-4 py-3 font-mono font-bold text-right">₹{{ number_format($item->total_amount + $item->tax_amount, 2) }}</td>
+                            <td class="px-4 py-3 font-mono text-right">{{ $cur }}{{ number_format($item->tax_amount, 2) }}</td>
+                            <td class="px-4 py-3 font-mono font-bold text-right">{{ $cur }}{{ number_format($item->total_amount + $item->tax_amount, 2) }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -75,27 +78,34 @@
             <div class="w-72 space-y-2 border-t border-slate-200 pt-3">
                 <div class="flex justify-between text-slate-500">
                     <span>Taxable Value:</span>
-                    <span class="font-mono font-semibold text-slate-800">₹{{ number_format($invoice->taxable_amount, 2) }}</span>
+                    <span class="font-mono font-semibold text-slate-800">{{ $cur }}{{ number_format($invoice->taxable_amount, 2) }}</span>
+                </div>
+                @if(\App\Support\CountryProfile::code() === 'IN')
+                <div class="flex justify-between text-slate-500">
+                    <span>CGST ({{ $invoice->cgst_rate ?? 9 }}%):</span>
+                    <span class="font-mono text-slate-800">{{ $cur }}{{ number_format($invoice->cgst_amount, 2) }}</span>
                 </div>
                 <div class="flex justify-between text-slate-500">
-                    <span>CGST (9%):</span>
-                    <span class="font-mono text-slate-800">₹{{ number_format($invoice->cgst_amount, 2) }}</span>
+                    <span>SGST ({{ $invoice->sgst_rate ?? 9 }}%):</span>
+                    <span class="font-mono text-slate-800">{{ $cur }}{{ number_format($invoice->sgst_amount, 2) }}</span>
                 </div>
+                @else
                 <div class="flex justify-between text-slate-500">
-                    <span>SGST (9%):</span>
-                    <span class="font-mono text-slate-800">₹{{ number_format($invoice->sgst_amount, 2) }}</span>
+                    <span>{{ $taxLabel }} ({{ ($invoice->cgst_rate + $invoice->sgst_rate + $invoice->igst_rate) ?: \App\Support\CountryProfile::taxRate() }}%):</span>
+                    <span class="font-mono text-slate-800">{{ $cur }}{{ number_format($invoice->cgst_amount + $invoice->sgst_amount + $invoice->igst_amount, 2) }}</span>
                 </div>
+                @endif
                 <div class="flex justify-between font-bold text-sm text-slate-900 pt-2 border-t border-slate-200">
                     <span>Grand Total:</span>
-                    <span class="font-mono text-indigo-700">₹{{ number_format($invoice->total_amount, 2) }}</span>
+                    <span class="font-mono text-indigo-700">{{ $cur }}{{ number_format($invoice->total_amount, 2) }}</span>
                 </div>
                 <div class="flex justify-between text-emerald-700 font-semibold">
                     <span>Paid / Adjusted:</span>
-                    <span class="font-mono">₹{{ number_format($invoice->paid_amount, 2) }}</span>
+                    <span class="font-mono">{{ $cur }}{{ number_format($invoice->paid_amount, 2) }}</span>
                 </div>
                 <div class="flex justify-between font-bold text-sm {{ $invoice->balance_due > 0 ? 'text-rose-600' : 'text-slate-400' }}">
                     <span>Balance Due:</span>
-                    <span class="font-mono">₹{{ number_format($invoice->balance_due, 2) }}</span>
+                    <span class="font-mono">{{ $cur }}{{ number_format($invoice->balance_due, 2) }}</span>
                 </div>
             </div>
         </div>
@@ -107,7 +117,7 @@
                 <form action="{{ route('billing.invoice.payment', $invoice->id) }}" method="POST" class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
                     @csrf
                     <div>
-                        <label class="block font-semibold text-slate-600 mb-1">Amount to Collect (₹)</label>
+                        <label class="block font-semibold text-slate-600 mb-1">Amount to Collect ({{ $cur }})</label>
                         <input type="number" name="amount" value="{{ $invoice->balance_due }}" max="{{ $invoice->balance_due }}" required class="w-full p-2 rounded-lg border border-slate-300 font-mono font-bold">
                     </div>
                     <div>

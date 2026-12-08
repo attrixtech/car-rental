@@ -46,7 +46,7 @@
 
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
             <span class="text-slate-400 font-semibold text-[10px] uppercase tracking-wider">Tariff Rate</span>
-            <div class="text-xl font-bold text-slate-900 mt-1">₹{{ number_format($vehicle->daily_rental_price, 0) }}</div>
+            <div class="text-xl font-bold text-slate-900 mt-1">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($vehicle->daily_rental_price, 0) }}</div>
             <div class="text-[11px] text-slate-400 mt-1">Per 24h Day · Base slab</div>
         </div>
 

@@ -53,12 +53,12 @@
                 </div>
 
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Day Bata Rate (₹) *</label>
+                    <label class="block font-semibold text-slate-700 mb-1">Day Bata Rate ({{ \App\Support\CountryProfile::currencySymbol() }}) *</label>
                     <input type="number" name="daily_bata_rate" value="350" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
                 </div>
 
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Night Halt Bata Rate (₹) *</label>
+                    <label class="block font-semibold text-slate-700 mb-1">Night Halt Bata Rate ({{ \App\Support\CountryProfile::currencySymbol() }}) *</label>
                     <input type="number" name="night_bata_rate" value="350" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
                 </div>
             </div>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $vehicle->model->brand->name }} {{ $vehicle->model->name }} | thrumble.car-rental</title>
+    <title>{{ $vehicle->model->brand->name }} {{ $vehicle->model->name }} | {{ config('branding.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,7 +28,7 @@
                 <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-sky-500 flex items-center justify-center text-white font-bold text-sm shadow">
                     <i data-lucide="car" class="w-4 h-4"></i>
                 </div>
-                <div class="font-display font-bold text-base text-white tracking-tight">thrumble.car-rental</div>
+                <div class="font-display font-bold text-base text-white tracking-tight">{{ config('branding.name') }}</div>
             </a>
 
             <a href="{{ route('login') }}" class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white text-xs font-bold transition">
@@ -131,7 +131,7 @@
                                     <div class="font-bold text-white flex items-center gap-1.5">
                                         <i data-lucide="wallet" class="w-4 h-4 text-amber-400"></i> Escrow Security Deposit
                                     </div>
-                                    <p class="text-slate-400 text-[11px]">₹{{ number_format($vehicle->category->security_deposit, 0) }} held in escrow, refunded within 24h of return.</p>
+                                    <p class="text-slate-400 text-[11px]">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($vehicle->category->security_deposit, 0) }} held in escrow, refunded within 24h of return.</p>
                                 </div>
                                 <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
                                     <div class="font-bold text-white flex items-center gap-1.5">
@@ -143,7 +143,7 @@
                                     <div class="font-bold text-white flex items-center gap-1.5">
                                         <i data-lucide="file-check" class="w-4 h-4 text-purple-400"></i> Digital KYC Check
                                     </div>
-                                    <p class="text-slate-400 text-[11px]">Original physical Driving License & Aadhaar verification at check-in.</p>
+                                    <p class="text-slate-400 text-[11px]">Original physical Driving License & Government ID verification at check-in.</p>
                                 </div>
                             </div>
                         </div>
@@ -157,10 +157,10 @@
                     <div class="border-b border-slate-800 pb-5">
                         <span class="text-slate-400 text-[11px] uppercase tracking-wider font-bold">Standard Rental Tariff</span>
                         <div class="flex items-baseline gap-1 mt-1">
-                            <span class="font-display text-4xl font-extrabold text-white">₹{{ number_format($vehicle->daily_rental_price, 0) }}</span>
+                            <span class="font-display text-4xl font-extrabold text-white">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($vehicle->daily_rental_price, 0) }}</span>
                             <span class="text-xs text-slate-400 font-medium">/ 24h Day</span>
                         </div>
-                        <div class="text-[11px] text-emerald-400 font-semibold mt-1">Includes 18% GST (SAC 997311) + FASTag</div>
+                        <div class="text-[11px] text-emerald-400 font-semibold mt-1">Includes {{ \App\Support\CountryProfile::taxRate() }}% {{ \App\Support\CountryProfile::taxLabel() }} + Electronic Toll</div>
                     </div>
 
                     <!-- Instant Reservation Box -->
@@ -172,14 +172,14 @@
                             </div>
                             <div class="flex justify-between text-slate-300">
                                 <span>Excess KM Rate:</span>
-                                <span class="font-bold text-white">₹{{ number_format($vehicle->category->excess_km_rate, 2) }}/km</span>
+                                <span class="font-bold text-white">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($vehicle->category->excess_km_rate, 2) }}/km</span>
                             </div>
                             <div class="flex justify-between text-slate-300">
                                 <span>Refundable Security Deposit:</span>
-                                <span class="font-bold text-amber-400">₹{{ number_format($vehicle->category->security_deposit, 0) }}</span>
+                                <span class="font-bold text-amber-400">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($vehicle->category->security_deposit, 0) }}</span>
                             </div>
                             <div class="flex justify-between text-slate-300">
-                                <span>Assistance & FASTag:</span>
+                                <span>Assistance & Toll Pass:</span>
                                 <span class="font-bold text-emerald-400">Included</span>
                             </div>
                         </div>
@@ -189,7 +189,7 @@
                                 Sign In & Reserve Vehicle
                             </a>
                             <p class="text-[11px] text-slate-400 text-center leading-relaxed">
-                                Instant reservation with immediate AWB/booking confirmation voucher.
+                                Instant reservation with immediate booking confirmation voucher.
                             </p>
                         </div>
                     </div>
@@ -199,7 +199,7 @@
                         <div class="text-slate-400">Prefer phone reservation?</div>
                         <div class="font-bold text-white flex items-center justify-center gap-1.5">
                             <i data-lucide="phone-call" class="w-3.5 h-3.5 text-indigo-400"></i>
-                            <span>Call Dispatch Desk: xxxxx</span>
+                            <span>Call Dispatch Desk: {{ \App\Support\CountryProfile::phone() }}</span>
                         </div>
                     </div>
                 </div>

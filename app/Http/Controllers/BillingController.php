@@ -80,7 +80,7 @@ class BillingController extends Controller
             'processed_by' => auth()->id(),
         ]);
 
-        return back()->with('success', "Security deposit ₹" . number_format($refundAmount, 2) . " marked as refunded.");
+        return back()->with('success', 'Security deposit ' . \App\Support\CountryProfile::formatMoney($refundAmount) . ' marked as refunded.');
     }
 
     public function recordPayment(Request $request, Invoice $invoice)

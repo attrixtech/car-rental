@@ -58,7 +58,7 @@
                 <label class="flex items-center cursor-pointer text-xs">
                     <input type="checkbox" name="cleaning_required" value="1" x-model="cleaningRequired" @change="calculateSettlement()" class="rounded text-indigo-600 focus:ring-indigo-500 mr-3">
                     <div>
-                        <div class="font-bold text-slate-800">Interior Deep Cleaning Required (+₹500)</div>
+                        <div class="font-bold text-slate-800">Interior Deep Cleaning Required (+{{ \App\Support\CountryProfile::formatMoney(\App\Support\CountryProfile::scaledAmount(500), 0) }})</div>
                         <div class="text-[11px] text-slate-400">Mud, pet hair, smoking odor, or heavy spills requiring professional upholstery wash</div>
                     </div>
                 </label>
@@ -94,7 +94,7 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Estimated Repair Cost (₹)</label>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Estimated Repair Cost ({{ \App\Support\CountryProfile::currencySymbol() }})</label>
                             <input type="number" :name="'damages[' + idx + '][estimated_repair_cost]'" x-model.number="dmg.estimated_repair_cost" @input="calculateSettlement()" placeholder="0.00" class="w-full p-2 rounded-lg border border-slate-300 font-mono font-bold">
                         </div>
                         <div class="flex items-end pb-1">
@@ -116,31 +116,31 @@
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
                     <div>
                         <span class="text-slate-500">Excess Distance:</span>
-                        <div class="font-bold text-slate-900 mt-0.5" x-text="excessKm + ' km (₹' + excessKmCharge + ')'"></div>
+                        <div class="font-bold text-slate-900 mt-0.5" x-text="excessKm + ' km (' + currencySymbol + excessKmCharge + ')'"></div>
                     </div>
                     <div>
                         <span class="text-slate-500">Fuel Shortfall:</span>
-                        <div class="font-bold text-slate-900 mt-0.5" x-text="fuelShortfallCharge > 0 ? '₹' + fuelShortfallCharge : 'None (Full)'"></div>
+                        <div class="font-bold text-slate-900 mt-0.5" x-text="fuelShortfallCharge > 0 ? currencySymbol + fuelShortfallCharge : 'None (Full)'"></div>
                     </div>
                     <div>
                         <span class="text-slate-500">Damage Deductions:</span>
-                        <div class="font-bold text-slate-900 mt-0.5" x-text="'₹' + totalDamageCost"></div>
+                        <div class="font-bold text-slate-900 mt-0.5" x-text="currencySymbol + totalDamageCost"></div>
                     </div>
                     <div>
                         <span class="text-slate-500">Deep Cleaning:</span>
-                        <div class="font-bold text-slate-900 mt-0.5" x-text="cleaningRequired ? '₹500.00' : '₹0.00'"></div>
+                        <div class="font-bold text-slate-900 mt-0.5" x-text="cleaningRequired ? (currencySymbol + cleaningFeeAmount.toFixed(2)) : (currencySymbol + '0.00')"></div>
                     </div>
                 </div>
 
                 <div class="pt-3 border-t border-indigo-200/60 flex items-center justify-between text-sm">
                     <div>
                         <span class="text-xs text-slate-600">Total Deductions:</span>
-                        <div class="font-bold text-rose-700 text-base" x-text="'₹' + totalDeductions"></div>
+                        <div class="font-bold text-rose-700 text-base" x-text="currencySymbol + totalDeductions"></div>
                     </div>
 
                     <div class="text-right">
-                        <span class="text-xs text-slate-600">Deposit Held: ₹{{ number_format($booking->deposit?->deposit_amount ?? 5000, 2) }}</span>
-                        <div class="font-extrabold text-emerald-700 text-lg" x-text="'Refund Due: ₹' + refundDue"></div>
+                        <span class="text-xs text-slate-600">Deposit Held: {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($booking->deposit?->deposit_amount ?? \App\Support\CountryProfile::scaledAmount(5000), 2) }}</span>
+                        <div class="font-extrabold text-emerald-700 text-lg" x-text="'Refund Due: ' + currencySymbol + refundDue"></div>
                     </div>
                 </div>
             </div>
@@ -169,6 +169,9 @@
 <script>
 function returnInspection() {
     return {
+        currencySymbol: @json(\App\Support\CountryProfile::currencySymbol()),
+        fuelPricePerLitre: {{ \App\Support\CountryProfile::scaledAmount(105) }},
+        cleaningFeeAmount: {{ \App\Support\CountryProfile::scaledAmount(500) }},
         startOdometer: {{ $booking->handover->odometer_start ?? 0 }},
         endOdometer: {{ ($booking->handover->odometer_start ?? 0) + 120 }},
         startFuel: {{ $booking->handover->fuel_level_start ?? 8.00 }},
@@ -209,15 +212,15 @@ function returnInspection() {
             this.excessKm = Math.max(0, driven - this.freeKm);
             this.excessKmCharge = Math.round(this.excessKm * this.excessKmRate);
 
-            // Fuel deficit: tank capacity ~45L, fuel price ~105
+            // Fuel deficit: tank capacity ~45L
             const fuelDiff = Math.max(0, this.startFuel - this.endFuel);
-            this.fuelShortfallCharge = Math.round((fuelDiff / 8.0) * 45 * 105);
+            this.fuelShortfallCharge = Math.round((fuelDiff / 8.0) * 45 * this.fuelPricePerLitre);
 
             // Damages
             this.totalDamageCost = this.damages.reduce((sum, d) => sum + (Number(d.estimated_repair_cost) || 0), 0);
 
             // Cleaning
-            const cleaningFee = this.cleaningRequired ? 500 : 0;
+            const cleaningFee = this.cleaningRequired ? this.cleaningFeeAmount : 0;
 
             this.totalDeductions = this.excessKmCharge + this.fuelShortfallCharge + this.totalDamageCost + cleaningFee;
             this.refundDue = Math.max(0, this.depositHeld - this.totalDeductions);

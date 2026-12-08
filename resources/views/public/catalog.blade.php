@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>thrumble.car-rental | Agra Car Rental Service — Self-Drive & Chauffeur Fleet</title>
-    <meta name="description" content="Rent premium self-drive cars and chauffeur fleets in Mumbai, Pune, Delhi NCR and Bangalore. Zero deposit anxiety, verified sanitized fleet, 250+ km/day free and 24/7 roadside assistance.">
+    <title>{{ config('branding.name') }} | {{ config('branding.tagline') }}</title>
+    <meta name="description" content="Rent premium self-drive cars and chauffeur fleets. Zero deposit anxiety, verified sanitized fleet, 250+ km/day free and 24/7 roadside assistance.">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,7 +41,7 @@
             Special Offer
         </span>
         <span>🎉 Book 3+ days & get 15% instant off on self-drive hatchbacks & SUVs. Use code <strong>DRIVE15</strong> at check-in.</span>
-        <span class="hidden md:inline text-indigo-200">| 📞 24/7 Helpline: xxxxx</span>
+        <span class="hidden md:inline text-indigo-200">| 📞 24/7 Helpline: {{ \App\Support\CountryProfile::phone() }}</span>
     </div>
 
     <!-- Navigation Bar -->
@@ -49,14 +49,18 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
             <!-- Brand Logo -->
             <a href="{{ route('public.catalog') }}" class="flex items-center gap-3 group">
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 to-sky-500 flex items-center justify-center text-white font-extrabold text-xl shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition">
-                    <i data-lucide="car" class="w-6 h-6"></i>
-                </div>
+                @if(config('branding.logo'))
+                    <img src="{{ asset(config('branding.logo')) }}" alt="{{ config('branding.name') }}" class="w-11 h-11 rounded-2xl object-contain shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition">
+                @else
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 to-sky-500 flex items-center justify-center text-white font-extrabold text-xl shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition">
+                        <i data-lucide="car" class="w-6 h-6"></i>
+                    </div>
+                @endif
                 <div>
                     <div class="font-display text-xl font-bold tracking-tight text-white flex items-center gap-1.5">
-                        thrumble.car-rental <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 font-sans font-semibold">ERP</span>
+                        {{ config('branding.name') }} <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 font-sans font-semibold">ERP</span>
                     </div>
-                    <p class="text-[10px] text-slate-400 font-medium tracking-wider uppercase">Enterprise Car Rentals · India</p>
+                    <p class="text-[10px] text-slate-400 font-medium tracking-wider uppercase">{{ config('branding.tagline') }} · {{ \App\Support\CountryProfile::countryName() }}</p>
                 </div>
             </a>
 
@@ -148,9 +152,9 @@
             <!-- Pill Badge -->
             <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/90 border border-indigo-500/30 text-indigo-300 text-xs font-semibold shadow-inner">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>India's Most Trusted Car Rental & Chauffeur Fleet</span>
+                <span>Trusted Car Rental & Chauffeur Fleet in {{ \App\Support\CountryProfile::countryName() }}</span>
                 <span class="text-slate-500 hidden sm:inline">•</span>
-                <span class="text-slate-400 hidden sm:inline">Mumbai · Pune · Delhi NCR · Bengaluru</span>
+                <span class="text-slate-400 hidden sm:inline">{{ \App\Support\CountryProfile::city() }} & Regional Hubs</span>
             </div>
 
             <!-- Primary Headline -->
@@ -309,7 +313,7 @@
                     Available Fleet for Rent
                 </h2>
                 <p class="text-sm text-slate-400 mt-1 max-w-xl">
-                    All cars are verified, comprehensively insured, sanitized before dispatch, and equipped with GPS tracking and all-India FASTag.
+                    All cars are verified, comprehensively insured, sanitized before dispatch, and equipped with GPS tracking and electronic toll passes.
                 </p>
             </div>
 
@@ -436,7 +440,7 @@
                             </div>
                             <div class="flex items-center gap-2">
                                 <i data-lucide="wallet" class="w-4 h-4 text-amber-400 flex-shrink-0"></i>
-                                <span>Refundable Escrow Deposit: <strong>₹{{ number_format($v->category->security_deposit, 0) }}</strong></span>
+                                <span>Refundable Escrow Deposit: <strong>{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($v->category->security_deposit, 0) }}</strong></span>
                             </div>
                         </div>
 
@@ -445,7 +449,7 @@
                             <div>
                                 <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">Standard Tariff</span>
                                 <div class="flex items-baseline gap-1">
-                                    <span class="font-display text-2xl font-extrabold text-white">₹{{ number_format($v->daily_rental_price, 0) }}</span>
+                                    <span class="font-display text-2xl font-extrabold text-white">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($v->daily_rental_price, 0) }}</span>
                                     <span class="text-xs text-slate-400 font-medium">/ 24h Day</span>
                                 </div>
                             </div>
@@ -470,13 +474,13 @@
         </div>
     </section>
 
-    <!-- Why Choose thrumble.car-rental Section -->
+    <!-- Why Choose Section -->
     <section id="why-us" class="py-20 px-4 sm:px-6 bg-slate-900/50 border-y border-slate-800/80">
         <div class="max-w-7xl mx-auto space-y-12">
             <div class="text-center max-w-2xl mx-auto space-y-3">
                 <span class="text-xs font-bold uppercase tracking-widest text-indigo-400">Engineered for Excellence</span>
                 <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white">
-                    Why Travel With Agra Car Rental Service?
+                    Why Travel With {{ config('branding.name') }}?
                 </h2>
                 <p class="text-sm text-slate-400">
                     We eliminate the frustration of car rentals with transparent pricing, zero deposit anxiety, and certified spotless cars.
@@ -546,7 +550,7 @@
                     </div>
                     <h3 class="font-display text-lg font-bold text-white">24/7 Roadside SOS Support</h3>
                     <p class="text-xs text-slate-400 leading-relaxed">
-                        Flat tyre? Battery drain? We have pan-India roadside assistance with 60-minute dispatch & emergency replacement car guarantee anywhere on national highways.
+                        Flat tyre? Battery drain? We have nationwide roadside assistance with 60-minute dispatch & emergency replacement car guarantee anywhere on major highways.
                     </p>
                 </div>
             </div>
@@ -558,7 +562,7 @@
         <div class="text-center max-w-2xl mx-auto space-y-3">
             <span class="text-xs font-bold uppercase tracking-widest text-indigo-400">Simple 4-Step Process</span>
             <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white">
-                How thrumble.car-rental Works
+                How {{ config('branding.name') }} Works
             </h2>
             <p class="text-sm text-slate-400">
                 From booking to key handover in under 3 minutes.
@@ -581,7 +585,7 @@
                     2
                 </div>
                 <h4 class="font-display text-base font-bold text-white">60-Sec Digital KYC</h4>
-                <p class="text-xs text-slate-400">Verify your Driving License & Aadhaar online with zero physical paperwork.</p>
+                <p class="text-xs text-slate-400">Verify your Driving License & Government ID online with zero physical paperwork.</p>
             </div>
 
             <!-- Step 3 -->
@@ -613,7 +617,7 @@
                     Tailored Packages For Every Journey
                 </h2>
                 <p class="text-sm text-slate-400">
-                    Whether it's a 4-hour city errand, a weekend getaway to Lonavala, or an executive outstation trip.
+                    Whether it's a 4-hour city errand, a weekend getaway, or an executive outstation trip.
                 </p>
             </div>
 
@@ -629,12 +633,12 @@
                             Complete independence for city driving, weekend roadtrips, and personal vacations.
                         </p>
                         <div class="font-display text-3xl font-extrabold text-white pt-2">
-                            ₹1,800 <span class="text-xs text-slate-400 font-sans font-normal">/ day onwards</span>
+                            {{ \App\Support\CountryProfile::formatMoney(\App\Support\CountryProfile::scaledAmount(1800), 0) }} <span class="text-xs text-slate-400 font-sans font-normal">/ day onwards</span>
                         </div>
                         <ul class="space-y-2.5 text-xs text-slate-300 pt-2 border-t border-slate-800">
                             <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Free 250 km included per 24h</li>
                             <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Comprehensive zero-dep insurance</li>
-                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> All-India commercial permit + FASTag</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Commercial permit + Electronic Toll Pass</li>
                             <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Free cancellation up to 6h before pickup</li>
                         </ul>
                     </div>
@@ -654,16 +658,16 @@
                         </span>
                         <h3 class="font-display text-2xl font-bold text-white">Outstation Chauffeur</h3>
                         <p class="text-xs text-slate-400 leading-relaxed">
-                            Sit back and relax in premium Innova Crysta or BMW while our verified highway chauffeur drives.
+                            Sit back and relax in premium MUVs or executive sedans while our verified highway chauffeur drives.
                         </p>
                         <div class="font-display text-3xl font-extrabold text-white pt-2">
-                            ₹3,500 <span class="text-xs text-slate-400 font-sans font-normal">/ day onwards</span>
+                            {{ \App\Support\CountryProfile::formatMoney(\App\Support\CountryProfile::scaledAmount(3500), 0) }} <span class="text-xs text-slate-400 font-sans font-normal">/ day onwards</span>
                         </div>
                         <ul class="space-y-2.5 text-xs text-slate-300 pt-2 border-t border-slate-800">
                             <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Experienced highway chauffeur in uniform</li>
                             <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Zero security deposit required</li>
                             <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Free 300 km/day package</li>
-                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Transparent night bata & driver allowance</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Transparent driver allowance</li>
                         </ul>
                     </div>
                     <a href="#fleet" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 text-white font-bold text-xs uppercase tracking-wider text-center transition shadow-lg shadow-indigo-600/30">
@@ -679,10 +683,10 @@
                         </span>
                         <h3 class="font-display text-2xl font-bold text-white">Airport Express Pickup</h3>
                         <p class="text-xs text-slate-400 leading-relaxed">
-                            Dedicated curbside delivery at Agra Sanjay Place, Taj Ganj, Agra Cantt, and Delhi Airport terminals.
+                            Dedicated curbside delivery across {{ \App\Support\CountryProfile::city() }} hubs and major airport terminals.
                         </p>
                         <div class="font-display text-3xl font-extrabold text-white pt-2">
-                            ₹1,200 <span class="text-xs text-slate-400 font-sans font-normal">/ transfer onwards</span>
+                            {{ \App\Support\CountryProfile::formatMoney(\App\Support\CountryProfile::scaledAmount(1200), 0) }} <span class="text-xs text-slate-400 font-sans font-normal">/ transfer onwards</span>
                         </div>
                         <ul class="space-y-2.5 text-xs text-slate-300 pt-2 border-t border-slate-800">
                             <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Flight tracking with free 60m wait time</li>
@@ -704,7 +708,7 @@
         <div class="text-center max-w-2xl mx-auto space-y-3">
             <span class="text-xs font-bold uppercase tracking-widest text-indigo-400">Real Customer Experiences</span>
             <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white">
-                Loved by 65,000+ Drivers in India
+                Loved by 65,000+ Drivers
             </h2>
             <p class="text-sm text-slate-400">
                 Rated 4.9/5 stars across Google Reviews & mobility surveys.
@@ -722,15 +726,15 @@
                     <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
                 </div>
                 <p class="text-xs text-slate-300 leading-relaxed italic">
-                    "Booked an Innova Crysta for a 4-day family trip from Mumbai to Mahabaleshwar. The car was spotless, delivered right to T2 airport terminal on time. Zero deposit hassle, deposit refunded within 18 hours. 10/10 service!"
+                    "Booked a Premium MUV for a 4-day family trip. The car was spotless, delivered right to the airport terminal on time. Zero deposit hassle, deposit refunded within 18 hours. 10/10 service!"
                 </p>
                 <div class="pt-2 flex items-center gap-3 border-t border-slate-800">
                     <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-500 to-sky-500 flex items-center justify-center font-bold text-sm text-white">
-                        AK
+                        {{ strtoupper(substr(\App\Support\CountryProfile::samplePerson(0), 0, 2)) }}
                     </div>
                     <div>
-                        <div class="text-xs font-bold text-white">Anand Kulkarni</div>
-                        <div class="text-[10px] text-slate-400">VP Marketing, Mumbai · Innova Crysta VX</div>
+                        <div class="text-xs font-bold text-white">{{ \App\Support\CountryProfile::samplePerson(0) }}</div>
+                        <div class="text-[10px] text-slate-400">VP Marketing, {{ \App\Support\CountryProfile::sampleLocation(0)['city'] }} · Premium MUV</div>
                     </div>
                 </div>
             </div>
@@ -745,15 +749,15 @@
                     <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
                 </div>
                 <p class="text-xs text-slate-300 leading-relaxed italic">
-                    "The BMW 330Li was immaculate for my client meetings across BKC and South Mumbai. Digital inspection on mobile took less than 2 minutes. Transparent GST billing made company expense reimbursement seamless."
+                    "The luxury sedan was immaculate for my client meetings across the city. Digital inspection on mobile took less than 2 minutes. Transparent {{ \App\Support\CountryProfile::taxLabel() }} billing made company expense reimbursement seamless."
                 </p>
                 <div class="pt-2 flex items-center gap-3 border-t border-slate-800">
                     <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-sky-500 to-emerald-500 flex items-center justify-center font-bold text-sm text-white">
-                        RS
+                        {{ strtoupper(substr(\App\Support\CountryProfile::samplePerson(1), 0, 2)) }}
                     </div>
                     <div>
-                        <div class="text-xs font-bold text-white">Rohit Sharma</div>
-                        <div class="text-[10px] text-slate-400">Managing Director, Bandra · BMW 330Li</div>
+                        <div class="text-xs font-bold text-white">{{ \App\Support\CountryProfile::samplePerson(1) }}</div>
+                        <div class="text-[10px] text-slate-400">Managing Director, {{ \App\Support\CountryProfile::sampleLocation(1)['city'] }} · Luxury Sedan</div>
                     </div>
                 </div>
             </div>
@@ -768,15 +772,15 @@
                     <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
                 </div>
                 <p class="text-xs text-slate-300 leading-relaxed italic">
-                    "Took the Scorpio-N for a roadtrip into the Western Ghats. Ground clearance, 4Xplor mode, and GPS tracking were top notch. Customer support is active 24/7. Will never use any other car rental service again."
+                    "Took a Compact SUV for a weekend highway roadtrip. Ground clearance, comfort, and GPS tracking were top notch. Customer support is active 24/7. Will never use any other car rental service again."
                 </p>
                 <div class="pt-2 flex items-center gap-3 border-t border-slate-800">
                     <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-500 to-rose-500 flex items-center justify-center font-bold text-sm text-white">
-                        PM
+                        {{ strtoupper(substr(\App\Support\CountryProfile::samplePerson(2), 0, 2)) }}
                     </div>
                     <div>
-                        <div class="text-xs font-bold text-white">Pooja Mathur</div>
-                        <div class="text-[10px] text-slate-400">Software Architect, Pune · Scorpio-N Z8L</div>
+                        <div class="text-xs font-bold text-white">{{ \App\Support\CountryProfile::samplePerson(2) }}</div>
+                        <div class="text-[10px] text-slate-400">Software Architect, {{ \App\Support\CountryProfile::sampleLocation(2)['city'] }} · Compact SUV</div>
                     </div>
                 </div>
             </div>
@@ -804,7 +808,7 @@
                         <i data-lucide="chevron-down" class="w-5 h-5 text-indigo-400 transition-transform" :class="faqOpen === 1 ? 'rotate-180' : ''"></i>
                     </button>
                     <div x-show="faqOpen === 1" x-collapse class="mt-3 text-xs text-slate-400 leading-relaxed border-t border-slate-800 pt-3">
-                        To drive yourself, you must be at least 21 years of age and hold an original physical Driving License (minimum 1 year old) along with a valid Indian Government ID (Aadhaar or Passport). International travelers require an International Driving Permit (IDP) and Passport.
+                        To drive yourself, you must be at least 21 years of age and hold an original physical Driving License (minimum 1 year old) along with a valid Government ID or Passport. International travelers require an International Driving Permit (IDP) and Passport.
                     </div>
                 </div>
 
@@ -815,7 +819,7 @@
                         <i data-lucide="chevron-down" class="w-5 h-5 text-indigo-400 transition-transform" :class="faqOpen === 2 ? 'rotate-180' : ''"></i>
                     </button>
                     <div x-show="faqOpen === 2" x-collapse class="mt-3 text-xs text-slate-400 leading-relaxed border-t border-slate-800 pt-3">
-                        A refundable security deposit is held under our escrow accounting system at check-in (₹4,000 for hatchbacks, up to ₹10,000 for luxury SUVs). Upon return, our staff completes an automated digital check (fuel, odometer, scratches), and your deposit is refunded directly to your original payment method within 24 hours.
+                        A refundable security deposit is held under our escrow accounting system at check-in ({{ \App\Support\CountryProfile::formatMoney(\App\Support\CountryProfile::scaledAmount(4000), 0) }} for hatchbacks, up to {{ \App\Support\CountryProfile::formatMoney(\App\Support\CountryProfile::scaledAmount(10000), 0) }} for luxury SUVs). Upon return, our staff completes an automated digital check (fuel, odometer, scratches), and your deposit is refunded directly to your original payment method within 24 hours.
                     </div>
                 </div>
 
@@ -826,18 +830,18 @@
                         <i data-lucide="chevron-down" class="w-5 h-5 text-indigo-400 transition-transform" :class="faqOpen === 3 ? 'rotate-180' : ''"></i>
                     </button>
                     <div x-show="faqOpen === 3" x-collapse class="mt-3 text-xs text-slate-400 leading-relaxed border-t border-slate-800 pt-3">
-                        Self-drive bookings operate on a like-to-like fuel policy: cars are dispatched with a specific fuel level (typically 100% full or 6/8 scale) and should be returned with the same fuel level. If returned lower, the actual fuel deficit is adjusted from the security deposit at standard Indian oil pump rates without penalty markups.
+                        Self-drive bookings operate on a like-to-like fuel policy: cars are dispatched with a specific fuel level (typically 100% full or 6/8 scale) and should be returned with the same fuel level. If returned lower, the actual fuel deficit is adjusted from the security deposit at standard local fuel pump rates without penalty markups.
                     </div>
                 </div>
 
                 <!-- Q4 -->
                 <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 shadow-md transition">
                     <button type="button" @click="faqOpen = (faqOpen === 4 ? 0 : 4)" class="w-full flex items-center justify-between text-left text-sm font-bold text-white focus:outline-none">
-                        <span>Can I take the car across state borders in India?</span>
+                        <span>Can I take the car across state or regional borders?</span>
                         <i data-lucide="chevron-down" class="w-5 h-5 text-indigo-400 transition-transform" :class="faqOpen === 4 ? 'rotate-180' : ''"></i>
                     </button>
                     <div x-show="faqOpen === 4" x-collapse class="mt-3 text-xs text-slate-400 leading-relaxed border-t border-slate-800 pt-3">
-                        Yes! All Agra Car Rental Service vehicles carry valid All-India Commercial Tourism Permits and active FASTag stickers for electronic toll plaza clearance. You can freely drive across state lines (e.g., Uttar Pradesh to Delhi NCR, Rajasthan, or Madhya Pradesh). Any state border entry taxes can be paid seamlessly via the state parivahan portal.
+                        Yes! All {{ config('branding.name') }} vehicles carry valid commercial permits and electronic toll passes for seamless highway travel across regions. Any applicable interstate permits or road tolls are transparently reconciled at return.
                     </div>
                 </div>
 
@@ -883,31 +887,37 @@
             <!-- Brand Column -->
             <div class="space-y-4">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold text-base">
-                        TC
-                    </div>
+                    @if(config('branding.logo'))
+                        <img src="{{ asset(config('branding.logo')) }}" alt="{{ config('branding.name') }}" class="w-9 h-9 rounded-xl object-contain">
+                    @else
+                        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold text-base">
+                            {{ strtoupper(substr(config('branding.name'), 0, 2)) }}
+                        </div>
+                    @endif
                     <div>
-                        <div class="font-display text-base font-bold text-white tracking-tight">thrumble.car-rental</div>
-                        <p class="text-[10px] text-indigo-400 uppercase font-semibold">Agra Car Rental Service</p>
+                        <div class="font-display text-base font-bold text-white tracking-tight">{{ config('branding.name') }}</div>
+                        <p class="text-[10px] text-indigo-400 uppercase font-semibold">{{ config('branding.tagline') }}</p>
                     </div>
                 </div>
                 <p class="text-xs text-slate-400 leading-relaxed">
-                    Enterprise automobile rental and chauffeur fleet software engineered for self-drive freedom, airport transfers, and outstation luxury travel across India.
+                    Enterprise automobile rental and chauffeur fleet software engineered for self-drive freedom, airport transfers, and outstation luxury travel.
                 </p>
+                @if(\App\Support\CountryProfile::taxId())
                 <div class="text-[11px] text-slate-500 font-mono">
-                    GSTIN: xxxxx · CIN: xxxxx
+                    {{ \App\Support\CountryProfile::taxIdLabel() }}: {{ \App\Support\CountryProfile::taxId() }}
                 </div>
+                @endif
             </div>
 
             <!-- Hub Locations -->
             <div class="space-y-3">
                 <h4 class="font-bold uppercase tracking-wider text-white text-xs">Operating Hubs</h4>
                 <ul class="space-y-2 text-slate-400 text-xs">
-                    <li>📍 Agra Sanjay Place Head Office (Prateek Centre)</li>
-                    <li>📍 Agra Taj Ganj / Fatehabad Road Hub</li>
-                    <li>📍 Agra Cantt Railway Station Hub</li>
-                    <li>📍 Delhi IGI Airport Terminal 3 Hub</li>
-                    <li>📍 Jaipur &amp; Mathura-Vrindavan Outstation Desk</li>
+                    @forelse($locations as $loc)
+                        <li>📍 {{ $loc->name }} ({{ $loc->city }})</li>
+                    @empty
+                        <li>📍 {{ \App\Support\CountryProfile::city() }} Head Office</li>
+                    @endforelse
                 </ul>
             </div>
 
@@ -927,16 +937,16 @@
             <div class="space-y-3">
                 <h4 class="font-bold uppercase tracking-wider text-white text-xs">24/7 Roadside Support</h4>
                 <p class="text-xs text-slate-400">
-                    Agra Car Rental Service, 307, Prateek Centre, Sanjay Place, Agra 282002
+                    {{ \App\Support\CountryProfile::fullAddress() }}
                 </p>
                 <div class="space-y-1 text-slate-300">
                     <div class="flex items-center gap-2">
                         <i data-lucide="phone" class="w-3.5 h-3.5 text-indigo-400"></i>
-                        <span>xxxxx</span>
+                        <span>{{ \App\Support\CountryProfile::phone() }}</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <i data-lucide="mail" class="w-3.5 h-3.5 text-sky-400"></i>
-                        <span>bookings@agracarrental.in</span>
+                        <span>{{ \App\Support\CountryProfile::brandEmail() }}</span>
                     </div>
                 </div>
             </div>
@@ -944,11 +954,26 @@
 
         <div class="max-w-7xl mx-auto pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
             <div class="space-y-1 text-center sm:text-left">
-                <p>© {{ date('Y') }} thrumble.car-rental · Demo: Agra Car Rental Service. All rights reserved.</p>
+                <p>{{ config('branding.footer.copyright') ?: ('© ' . date('Y') . ' ' . config('branding.name')) }}</p>
+                @if(config('branding.footer.show_credits') && (config('branding.footer.credit_text') || config('branding.footer.secondary_credit_text')))
                 <p>
-                    Developed by <a href="https://www.attrixtech.com" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:text-indigo-300 underline">Attrix Technologies</a>
-                    · Marketing by <a href="https://www.infusionn.in" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:text-indigo-300 underline">infusionn Pvt. Ltd.</a>
+                    @if(config('branding.footer.credit_text'))
+                        @if(config('branding.footer.credit_url'))
+                            <a href="{{ config('branding.footer.credit_url') }}" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:text-indigo-300 underline">{{ config('branding.footer.credit_text') }}</a>
+                        @else
+                            {{ config('branding.footer.credit_text') }}
+                        @endif
+                    @endif
+                    @if(config('branding.footer.credit_text') && config('branding.footer.secondary_credit_text')) · @endif
+                    @if(config('branding.footer.secondary_credit_text'))
+                        @if(config('branding.footer.secondary_credit_url'))
+                            <a href="{{ config('branding.footer.secondary_credit_url') }}" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:text-indigo-300 underline">{{ config('branding.footer.secondary_credit_text') }}</a>
+                        @else
+                            {{ config('branding.footer.secondary_credit_text') }}
+                        @endif
+                    @endif
                 </p>
+                @endif
             </div>
             <div class="flex items-center gap-6">
                 <a href="#" class="hover:text-slate-300 transition">Privacy Policy</a>

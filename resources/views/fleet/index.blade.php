@@ -76,7 +76,7 @@
                                 <div class="text-[11px] text-slate-400">{{ ucfirst($v->fuel_type) }} · {{ $v->current_fuel_level }}/8 Tank</div>
                             </td>
                             <td class="px-6 py-4 font-bold text-slate-900">
-                                ₹{{ number_format($v->daily_rental_price, 0) }}/day
+                                {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($v->daily_rental_price, 0) }}/day
                             </td>
                             <td class="px-6 py-4">
                                 @php

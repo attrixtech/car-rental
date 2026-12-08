@@ -19,13 +19,16 @@
     </style>
 </head>
 <body>
+    @php($cur = $invoice->company->currency_symbol ?? \App\Support\CountryProfile::currencySymbol())
+    @php($taxLabel = \App\Support\CountryProfile::taxLabel())
+    @php($taxIdLabel = \App\Support\CountryProfile::taxIdLabel())
     <div class="header">
         <table style="width: 100%;">
             <tr>
                 <td>
-                    <div class="company-name">{{ $invoice->company->name ?? 'Agra Car Rental Service' }}</div>
-                    <div>{{ $invoice->company->address }}, {{ $invoice->company->city }}</div>
-                    <div><strong>GSTIN:</strong> {{ $invoice->company->gstin ?? 'xxxxx' }} | <strong>PAN:</strong> {{ $invoice->company->pan ?? 'AABCD1234E' }}</div>
+                    <div class="company-name">{{ $invoice->company->name ?? config('branding.name') }}</div>
+                    <div>{{ $invoice->company->address ?: \App\Support\CountryProfile::fullAddress() }}</div>
+                    <div><strong>{{ $taxIdLabel }}:</strong> {{ $invoice->company->gstin ?? \App\Support\CountryProfile::taxId() }} | <strong>Contact:</strong> {{ $invoice->company->phone ?? \App\Support\CountryProfile::phone() }}</div>
                 </td>
                 <td style="text-align: right; vertical-align: top;">
                     <h2 style="margin: 0; color: #0f172a; font-size: 18px;">TAX INVOICE</h2>
@@ -45,7 +48,7 @@
                     <div style="font-weight: bold; font-size: 12px; margin-top: 2px;">{{ $invoice->customer->name }}</div>
                     <div>Phone: {{ $invoice->customer->phone }} | Email: {{ $invoice->customer->email ?? 'N/A' }}</div>
                     <div>Address: {{ $invoice->customer->address ?? '' }}, {{ $invoice->customer->city }}, {{ $invoice->customer->state }}</div>
-                    <div>Customer GSTIN: {{ $invoice->customer_gstin ?? 'Unregistered Consumer' }}</div>
+                    <div>Customer {{ $taxIdLabel }}: {{ $invoice->customer_gstin ?? 'Unregistered Consumer' }}</div>
                 </div>
             </td>
             <td style="width: 50%;">
@@ -66,8 +69,8 @@
                 <th style="width: 45%;">Item / Service Description</th>
                 <th style="width: 12%;">HSN/SAC</th>
                 <th style="width: 8%;">Qty</th>
-                <th style="width: 15%; text-align: right;">Unit Rate (₹)</th>
-                <th style="width: 15%; text-align: right;">Amount (₹)</th>
+                <th style="width: 15%; text-align: right;">Unit Rate ({{ $cur }})</th>
+                <th style="width: 15%; text-align: right;">Amount ({{ $cur }})</th>
             </tr>
         </thead>
         <tbody>
@@ -87,35 +90,45 @@
     <table class="totals-table">
         <tr>
             <td><strong>Taxable Value:</strong></td>
-            <td style="text-align: right; font-family: monospace;">₹{{ number_format($invoice->taxable_amount, 2) }}</td>
+            <td style="text-align: right; font-family: monospace;">{{ $cur }}{{ number_format($invoice->taxable_amount, 2) }}</td>
+        </tr>
+        @if(\App\Support\CountryProfile::code() === 'IN')
+        <tr>
+            <td>CGST ({{ $invoice->cgst_rate ?? 9 }}%):</td>
+            <td style="text-align: right; font-family: monospace;">{{ $cur }}{{ number_format($invoice->cgst_amount, 2) }}</td>
         </tr>
         <tr>
-            <td>CGST (9%):</td>
-            <td style="text-align: right; font-family: monospace;">₹{{ number_format($invoice->cgst_amount, 2) }}</td>
+            <td>SGST ({{ $invoice->sgst_rate ?? 9 }}%):</td>
+            <td style="text-align: right; font-family: monospace;">{{ $cur }}{{ number_format($invoice->sgst_amount, 2) }}</td>
         </tr>
+        @else
         <tr>
-            <td>SGST (9%):</td>
-            <td style="text-align: right; font-family: monospace;">₹{{ number_format($invoice->sgst_amount, 2) }}</td>
+            <td>{{ $taxLabel }} ({{ ($invoice->cgst_rate + $invoice->sgst_rate + $invoice->igst_rate) ?: \App\Support\CountryProfile::taxRate() }}%):</td>
+            <td style="text-align: right; font-family: monospace;">{{ $cur }}{{ number_format($invoice->cgst_amount + $invoice->sgst_amount + $invoice->igst_amount, 2) }}</td>
         </tr>
+        @endif
         <tr style="border-top: 1px solid #cbd5e1; border-bottom: 2px solid #0f172a; font-weight: bold; font-size: 13px;">
             <td>Total Invoice Amount:</td>
-            <td style="text-align: right; font-family: monospace; color: #1e1b4b;">₹{{ number_format($invoice->total_amount, 2) }}</td>
+            <td style="text-align: right; font-family: monospace; color: #1e1b4b;">{{ $cur }}{{ number_format($invoice->total_amount, 2) }}</td>
         </tr>
         <tr>
             <td style="color: #047857; font-weight: bold;">Amount Paid / Deposit Adjusted:</td>
-            <td style="text-align: right; font-family: monospace; color: #047857;">₹{{ number_format($invoice->paid_amount, 2) }}</td>
+            <td style="text-align: right; font-family: monospace; color: #047857;">{{ $cur }}{{ number_format($invoice->paid_amount, 2) }}</td>
         </tr>
         <tr>
             <td style="font-weight: bold; color: {{ $invoice->balance_due > 0 ? '#b91c1c' : '#64748b' }};">Balance Payable:</td>
             <td style="text-align: right; font-family: monospace; font-weight: bold; color: {{ $invoice->balance_due > 0 ? '#b91c1c' : '#64748b' }};">
-                ₹{{ number_format($invoice->balance_due, 2) }}
+                {{ $cur }}{{ number_format($invoice->balance_due, 2) }}
             </td>
         </tr>
     </table>
 
     <div class="footer">
-        <p>This is a computer generated legal tax invoice issued in accordance with Section 31 of CGST Act, 2017.</p>
-        <p>{{ $invoice->company->name ?? 'Agra Car Rental Service' }} · Registered Office: 307, Prateek Centre, Sanjay Place, Agra 282002</p>
+        <p>This is a computer-generated {{ $taxLabel }} tax invoice. Billing inquiries: {{ \App\Support\CountryProfile::brandEmail('billing') }}</p>
+        <p>{{ $invoice->company->name ?? config('branding.name') }} · Registered Office: {{ $invoice->company->address ?? \App\Support\CountryProfile::fullAddress() }}</p>
+        @if(config('branding.powered_by'))
+            <p>{{ config('branding.powered_by') }}</p>
+        @endif
     </div>
 </body>
 </html>

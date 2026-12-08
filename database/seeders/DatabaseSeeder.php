@@ -23,12 +23,21 @@ use App\Models\RentalPackage;
 use App\Models\Booking;
 use App\Models\SecurityDeposit;
 use App\Models\ChartOfAccount;
+use App\Support\CountryProfile;
 use Carbon\Carbon;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $seedCountry = CountryProfile::seedCode();
+        $loc0 = CountryProfile::sampleLocation(0, $seedCountry);
+        $loc1 = CountryProfile::sampleLocation(1, $seedCountry);
+        $loc2 = CountryProfile::sampleLocation(2, $seedCountry);
+        $hqCity = CountryProfile::city($seedCountry);
+        $hqCode = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $hqCity) ?: 'HQ', 0, 3));
+        $loc1Code = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $loc1['city']) ?: 'CTR', 0, 3));
+        $loc2Code = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $loc2['city']) ?: 'TRN', 0, 3));
         // 1. Roles & Permissions
         $superAdminRole = Role::create(['name' => 'super_admin', 'label' => 'Super Administrator', 'description' => 'Unrestricted ERP control']);
         $companyAdminRole = Role::create(['name' => 'company_admin', 'label' => 'Company Admin', 'description' => 'Full control over company operations']);
@@ -54,62 +63,62 @@ class DatabaseSeeder extends Seeder
 
         // 2. Company Profile
         $company = Company::create([
-            'name' => 'Agra Car Rental Service',
-            'legal_name' => 'Agra Car Rental Service',
-            'email' => 'operations@agracarrental.in',
-            'phone' => 'xxxxx',
-            'gstin' => 'xxxxx',
-            'pan' => 'AABCA1234E',
-            'cin' => 'xxxxx',
-            'currency' => 'INR',
-            'currency_symbol' => '₹',
-            'address' => '307, Prateek Centre, Sanjay Place, Agra 282002',
-            'city' => 'Agra',
-            'state' => 'Uttar Pradesh',
-            'country' => 'India',
-            'postal_code' => '282002',
+            'name' => config('branding.name'),
+            'legal_name' => config('branding.name'),
+            'email' => CountryProfile::brandEmail(),
+            'phone' => CountryProfile::phone($seedCountry),
+            'gstin' => CountryProfile::taxId($seedCountry),
+            'pan' => CountryProfile::sampleTaxId(0, $seedCountry),
+            'cin' => 'REG-' . $seedCountry . '-2026-001',
+            'currency' => CountryProfile::currencyCode($seedCountry),
+            'currency_symbol' => CountryProfile::currencySymbol($seedCountry),
+            'address' => CountryProfile::fullAddress($seedCountry),
+            'city' => $hqCity,
+            'state' => CountryProfile::state($seedCountry),
+            'country' => CountryProfile::countryName($seedCountry),
+            'postal_code' => CountryProfile::postalCode($seedCountry),
             'status' => 'active',
         ]);
 
         // 3. Branches
         $branchT2 = Branch::create([
             'company_id' => $company->id,
-            'name' => 'Agra Sanjay Place HQ Hub',
-            'code' => 'AGR-HQ',
-            'phone' => 'xxxxx',
-            'email' => 'sanjayplace@agracarrental.in',
-            'address' => '307, Prateek Centre, Sanjay Place',
-            'city' => 'Agra',
-            'state' => 'Uttar Pradesh',
-            'postal_code' => '282002',
+            'name' => $hqCity . ' HQ Hub',
+            'code' => $hqCode . '-HQ',
+            'phone' => CountryProfile::phone($seedCountry),
+            'email' => CountryProfile::brandEmail('hq'),
+            'address' => CountryProfile::street($seedCountry),
+            'city' => $hqCity,
+            'state' => CountryProfile::state($seedCountry),
+            'postal_code' => CountryProfile::postalCode($seedCountry),
             'is_airport_hub' => false,
             'is_headquarters' => true,
         ]);
 
         $branchBandra = Branch::create([
             'company_id' => $company->id,
-            'name' => 'Agra Taj Ganj Hub',
-            'code' => 'AGR-TAJ',
-            'phone' => 'xxxxx',
-            'email' => 'tajganj@agracarrental.in',
-            'address' => 'Fatehabad Road, Taj Ganj',
-            'city' => 'Agra',
-            'state' => 'Uttar Pradesh',
-            'postal_code' => '282001',
+            'name' => $loc1['city'] . ' Central Hub',
+            'code' => $loc1Code . '-CTR',
+            'phone' => CountryProfile::samplePhone(1, $seedCountry),
+            'email' => CountryProfile::brandEmail('central'),
+            'address' => $loc1['street'],
+            'city' => $loc1['city'],
+            'state' => $loc1['state'],
+            'postal_code' => $loc1['postal_code'],
             'is_airport_hub' => false,
         ]);
 
         $branchPune = Branch::create([
             'company_id' => $company->id,
-            'name' => 'Agra Cantt Station Hub',
-            'code' => 'AGR-CNT',
-            'phone' => 'xxxxx',
-            'email' => 'cantt@agracarrental.in',
-            'address' => 'Agra Cantt Railway Station Road',
-            'city' => 'Agra',
-            'state' => 'Uttar Pradesh',
-            'postal_code' => '282001',
-            'is_airport_hub' => false,
+            'name' => $loc2['city'] . ' Transit Hub',
+            'code' => $loc2Code . '-TRN',
+            'phone' => CountryProfile::samplePhone(2, $seedCountry),
+            'email' => CountryProfile::brandEmail('transit'),
+            'address' => $loc2['street'],
+            'city' => $loc2['city'],
+            'state' => $loc2['state'],
+            'postal_code' => $loc2['postal_code'],
+            'is_airport_hub' => true,
         ]);
 
         // 4. Users
@@ -117,9 +126,9 @@ class DatabaseSeeder extends Seeder
             'company_id' => $company->id,
             'branch_id' => $branchT2->id,
             'role_id' => $superAdminRole->id,
-            'name' => 'Rajesh Sharma',
-            'email' => 'admin@agracarrental.in',
-            'phone' => 'xxxxx',
+            'name' => CountryProfile::samplePerson(0, $seedCountry),
+            'email' => CountryProfile::demoEmail('admin'),
+            'phone' => CountryProfile::samplePhone(0, $seedCountry),
             'password' => Hash::make('password123'),
             'role' => 'super_admin',
             'status' => 'active',
@@ -130,9 +139,9 @@ class DatabaseSeeder extends Seeder
             'company_id' => $company->id,
             'branch_id' => $branchT2->id,
             'role_id' => $fleetManagerRole->id,
-            'name' => 'Vikram Deshmukh',
-            'email' => 'fleet@agracarrental.in',
-            'phone' => 'xxxxx',
+            'name' => CountryProfile::samplePerson(1, $seedCountry),
+            'email' => CountryProfile::demoEmail('fleet'),
+            'phone' => CountryProfile::samplePhone(1, $seedCountry),
             'password' => Hash::make('password123'),
             'role' => 'fleet_manager',
             'status' => 'active',
@@ -143,9 +152,9 @@ class DatabaseSeeder extends Seeder
             'company_id' => $company->id,
             'branch_id' => $branchBandra->id,
             'role_id' => $counterStaffRole->id,
-            'name' => 'Pooja Nair',
-            'email' => 'staff@agracarrental.in',
-            'phone' => 'xxxxx',
+            'name' => CountryProfile::samplePerson(2, $seedCountry),
+            'email' => CountryProfile::demoEmail('staff'),
+            'phone' => CountryProfile::samplePhone(2, $seedCountry),
             'password' => Hash::make('password123'),
             'role' => 'counter_staff',
             'status' => 'active',
@@ -156,31 +165,31 @@ class DatabaseSeeder extends Seeder
         $locT2 = PickupLocation::create([
             'company_id' => $company->id,
             'branch_id' => $branchT2->id,
-            'name' => 'Sanjay Place Head Office',
+            'name' => $hqCity . ' Head Office',
             'location_type' => 'branch',
-            'address' => '307, Prateek Centre, Sanjay Place',
-            'city' => 'Agra',
+            'address' => CountryProfile::street($seedCountry),
+            'city' => $hqCity,
             'convenience_fee' => 0.00,
         ]);
 
         $locBandra = PickupLocation::create([
             'company_id' => $company->id,
             'branch_id' => $branchBandra->id,
-            'name' => 'Taj Ganj / Fatehabad Road Hub',
+            'name' => $loc1['city'] . ' Central Hub',
             'location_type' => 'branch',
-            'address' => 'Fatehabad Road, Taj Ganj',
-            'city' => 'Agra',
+            'address' => $loc1['street'],
+            'city' => $loc1['city'],
             'convenience_fee' => 0.00,
         ]);
 
         $locPune = PickupLocation::create([
             'company_id' => $company->id,
             'branch_id' => $branchPune->id,
-            'name' => 'Agra Cantt Railway Station Hub',
-            'location_type' => 'branch',
-            'address' => 'Agra Cantt Railway Station Road',
-            'city' => 'Agra',
-            'convenience_fee' => 150.00,
+            'name' => $loc2['city'] . ' Airport & Transit Hub',
+            'location_type' => 'airport',
+            'address' => $loc2['street'],
+            'city' => $loc2['city'],
+            'convenience_fee' => CountryProfile::scaledAmount(150.00, $seedCountry),
         ]);
 
         // 6. Vehicle Categories
@@ -191,11 +200,11 @@ class DatabaseSeeder extends Seeder
             'description' => 'Agile, fuel-efficient city cars for daily commutes and short trips.',
             'seating_capacity' => 5,
             'baggage_capacity' => 2,
-            'base_hourly_rate' => 120.00,
-            'base_daily_rate' => 1800.00,
-            'security_deposit' => 4000.00,
-            'excess_km_rate' => 11.00,
-            'excess_hour_rate' => 150.00,
+            'base_hourly_rate' => CountryProfile::scaledAmount(120.00, $seedCountry),
+            'base_daily_rate' => CountryProfile::scaledAmount(1800.00, $seedCountry),
+            'security_deposit' => CountryProfile::scaledAmount(4000.00, $seedCountry),
+            'excess_km_rate' => CountryProfile::scaledAmount(11.00, $seedCountry),
+            'excess_hour_rate' => CountryProfile::scaledAmount(150.00, $seedCountry),
             'free_km_per_day' => 250,
         ]);
 
@@ -206,11 +215,11 @@ class DatabaseSeeder extends Seeder
             'description' => 'Comfortable executive sedans with generous trunk capacity.',
             'seating_capacity' => 5,
             'baggage_capacity' => 3,
-            'base_hourly_rate' => 150.00,
-            'base_daily_rate' => 2400.00,
-            'security_deposit' => 5000.00,
-            'excess_km_rate' => 13.00,
-            'excess_hour_rate' => 180.00,
+            'base_hourly_rate' => CountryProfile::scaledAmount(150.00, $seedCountry),
+            'base_daily_rate' => CountryProfile::scaledAmount(2400.00, $seedCountry),
+            'security_deposit' => CountryProfile::scaledAmount(5000.00, $seedCountry),
+            'excess_km_rate' => CountryProfile::scaledAmount(13.00, $seedCountry),
+            'excess_hour_rate' => CountryProfile::scaledAmount(180.00, $seedCountry),
             'free_km_per_day' => 250,
         ]);
 
@@ -221,11 +230,11 @@ class DatabaseSeeder extends Seeder
             'description' => 'High ground clearance and rugged utility for highway & hill driving.',
             'seating_capacity' => 5,
             'baggage_capacity' => 3,
-            'base_hourly_rate' => 180.00,
-            'base_daily_rate' => 3200.00,
-            'security_deposit' => 6000.00,
-            'excess_km_rate' => 15.00,
-            'excess_hour_rate' => 200.00,
+            'base_hourly_rate' => CountryProfile::scaledAmount(180.00, $seedCountry),
+            'base_daily_rate' => CountryProfile::scaledAmount(3200.00, $seedCountry),
+            'security_deposit' => CountryProfile::scaledAmount(6000.00, $seedCountry),
+            'excess_km_rate' => CountryProfile::scaledAmount(15.00, $seedCountry),
+            'excess_hour_rate' => CountryProfile::scaledAmount(200.00, $seedCountry),
             'free_km_per_day' => 300,
         ]);
 
@@ -236,11 +245,11 @@ class DatabaseSeeder extends Seeder
             'description' => 'Spacious 7/8 seater road-trip king for families and chauffeur journeys.',
             'seating_capacity' => 7,
             'baggage_capacity' => 4,
-            'base_hourly_rate' => 250.00,
-            'base_daily_rate' => 4500.00,
-            'security_deposit' => 10000.00,
-            'excess_km_rate' => 18.00,
-            'excess_hour_rate' => 300.00,
+            'base_hourly_rate' => CountryProfile::scaledAmount(250.00, $seedCountry),
+            'base_daily_rate' => CountryProfile::scaledAmount(4500.00, $seedCountry),
+            'security_deposit' => CountryProfile::scaledAmount(10000.00, $seedCountry),
+            'excess_km_rate' => CountryProfile::scaledAmount(18.00, $seedCountry),
+            'excess_hour_rate' => CountryProfile::scaledAmount(300.00, $seedCountry),
             'free_km_per_day' => 300,
         ]);
 
@@ -251,11 +260,11 @@ class DatabaseSeeder extends Seeder
             'description' => 'German engineered luxury for weddings, VIP corporate visits, and elite travel.',
             'seating_capacity' => 5,
             'baggage_capacity' => 3,
-            'base_hourly_rate' => 600.00,
-            'base_daily_rate' => 11000.00,
-            'security_deposit' => 25000.00,
-            'excess_km_rate' => 40.00,
-            'excess_hour_rate' => 800.00,
+            'base_hourly_rate' => CountryProfile::scaledAmount(600.00, $seedCountry),
+            'base_daily_rate' => CountryProfile::scaledAmount(11000.00, $seedCountry),
+            'security_deposit' => CountryProfile::scaledAmount(25000.00, $seedCountry),
+            'excess_km_rate' => CountryProfile::scaledAmount(40.00, $seedCountry),
+            'excess_hour_rate' => CountryProfile::scaledAmount(800.00, $seedCountry),
             'free_km_per_day' => 200,
         ]);
 
@@ -296,7 +305,7 @@ class DatabaseSeeder extends Seeder
                 'status' => 'available',
                 'ownership_type' => 'owned',
                 'current_location_id' => $locT2->id,
-                'daily_rental_price' => 1800.00,
+                'daily_rental_price' => CountryProfile::scaledAmount(1800.00, $seedCountry),
                 'insurance_expiry_date' => Carbon::now()->addMonths(8),
                 'fitness_expiry_date' => Carbon::now()->addYears(2),
                 'puc_expiry_date' => Carbon::now()->addMonths(4),
@@ -322,7 +331,7 @@ class DatabaseSeeder extends Seeder
                 'status' => 'available',
                 'ownership_type' => 'owned',
                 'current_location_id' => $locT2->id,
-                'daily_rental_price' => 2400.00,
+                'daily_rental_price' => CountryProfile::scaledAmount(2400.00, $seedCountry),
                 'insurance_expiry_date' => Carbon::now()->addMonths(6),
                 'fitness_expiry_date' => Carbon::now()->addYears(1),
                 'puc_expiry_date' => Carbon::now()->addMonths(2),
@@ -348,7 +357,7 @@ class DatabaseSeeder extends Seeder
                 'status' => 'available',
                 'ownership_type' => 'owned',
                 'current_location_id' => $locBandra->id,
-                'daily_rental_price' => 3500.00,
+                'daily_rental_price' => CountryProfile::scaledAmount(3500.00, $seedCountry),
                 'insurance_expiry_date' => Carbon::now()->addMonths(11),
                 'fitness_expiry_date' => Carbon::now()->addYears(2),
                 'puc_expiry_date' => Carbon::now()->addMonths(5),
@@ -374,7 +383,7 @@ class DatabaseSeeder extends Seeder
                 'status' => 'available',
                 'ownership_type' => 'owned',
                 'current_location_id' => $locT2->id,
-                'daily_rental_price' => 4500.00,
+                'daily_rental_price' => CountryProfile::scaledAmount(4500.00, $seedCountry),
                 'insurance_expiry_date' => Carbon::now()->addMonths(4),
                 'fitness_expiry_date' => Carbon::now()->addYears(1),
                 'puc_expiry_date' => Carbon::now()->addMonths(3),
@@ -400,7 +409,7 @@ class DatabaseSeeder extends Seeder
                 'status' => 'available',
                 'ownership_type' => 'owned',
                 'current_location_id' => $locBandra->id,
-                'daily_rental_price' => 11000.00,
+                'daily_rental_price' => CountryProfile::scaledAmount(11000.00, $seedCountry),
                 'insurance_expiry_date' => Carbon::now()->addMonths(10),
                 'fitness_expiry_date' => Carbon::now()->addYears(2),
                 'puc_expiry_date' => Carbon::now()->addMonths(6),
@@ -426,7 +435,7 @@ class DatabaseSeeder extends Seeder
                 'status' => 'available',
                 'ownership_type' => 'owned',
                 'current_location_id' => $locPune->id,
-                'daily_rental_price' => 5200.00,
+                'daily_rental_price' => CountryProfile::scaledAmount(5200.00, $seedCountry),
                 'insurance_expiry_date' => Carbon::now()->addMonths(9),
                 'fitness_expiry_date' => Carbon::now()->addYears(2),
                 'puc_expiry_date' => Carbon::now()->addMonths(5),
@@ -440,13 +449,16 @@ class DatabaseSeeder extends Seeder
         }
 
         // 9. Rental Types
+        $stdTaxRate = CountryProfile::taxRate($seedCountry);
+        $reducedTaxRate = $seedCountry === 'IN' ? 5.00 : $stdTaxRate;
+
         $rtSelfDrive = RentalType::create([
             'name' => 'Self-Drive Rental',
             'code' => 'self_drive',
             'description' => 'Customer drives the vehicle. Requires valid Driving License and security deposit.',
             'is_chauffeur_included' => false,
             'requires_dl' => true,
-            'gst_rate_percent' => 18.00,
+            'gst_rate_percent' => $stdTaxRate,
             'sac_code' => '997311',
         ]);
 
@@ -456,17 +468,17 @@ class DatabaseSeeder extends Seeder
             'description' => 'Professional uniformed chauffeur provided with duty slip.',
             'is_chauffeur_included' => true,
             'requires_dl' => false,
-            'gst_rate_percent' => 5.00,
+            'gst_rate_percent' => $reducedTaxRate,
             'sac_code' => '996601',
         ]);
 
         $rtOutstation = RentalType::create([
             'name' => 'Outstation Chauffeur Trip',
             'code' => 'outstation',
-            'description' => 'Inter-city trip with per km billing, driver day & night batas, and toll reconciliation.',
+            'description' => 'Inter-city trip with per km billing, driver day & night allowances, and toll reconciliation.',
             'is_chauffeur_included' => true,
             'requires_dl' => false,
-            'gst_rate_percent' => 5.00,
+            'gst_rate_percent' => $reducedTaxRate,
             'sac_code' => '996601',
         ]);
 
@@ -476,7 +488,7 @@ class DatabaseSeeder extends Seeder
             'description' => 'Fixed flat-rate pickup and drop from airport terminals with flight tracking.',
             'is_chauffeur_included' => true,
             'requires_dl' => false,
-            'gst_rate_percent' => 5.00,
+            'gst_rate_percent' => $reducedTaxRate,
             'sac_code' => '996601',
         ]);
 
@@ -488,9 +500,9 @@ class DatabaseSeeder extends Seeder
             'package_type' => 'local',
             'duration_hours' => 8,
             'included_km' => 80,
-            'base_price' => 2200.00,
-            'extra_km_price' => 14.00,
-            'extra_hour_price' => 160.00,
+            'base_price' => CountryProfile::scaledAmount(2200.00, $seedCountry),
+            'extra_km_price' => CountryProfile::scaledAmount(14.00, $seedCountry),
+            'extra_hour_price' => CountryProfile::scaledAmount(160.00, $seedCountry),
             'driver_bata_included' => true,
         ]);
 
@@ -501,19 +513,22 @@ class DatabaseSeeder extends Seeder
             'package_type' => 'local',
             'duration_hours' => 8,
             'included_km' => 80,
-            'base_price' => 3800.00,
-            'extra_km_price' => 19.00,
-            'extra_hour_price' => 250.00,
+            'base_price' => CountryProfile::scaledAmount(3800.00, $seedCountry),
+            'extra_km_price' => CountryProfile::scaledAmount(19.00, $seedCountry),
+            'extra_hour_price' => CountryProfile::scaledAmount(250.00, $seedCountry),
             'driver_bata_included' => true,
         ]);
 
         // 11. Drivers
+        $driverName = CountryProfile::samplePerson(3, $seedCountry);
+        $driverPhone = CountryProfile::samplePhone(3, $seedCountry);
+
         $driverUser = User::create([
             'company_id' => $company->id,
             'branch_id' => $branchT2->id,
-            'name' => 'Ramesh Patil',
-            'email' => 'driver@agracarrental.in',
-            'phone' => 'xxxxx',
+            'name' => $driverName,
+            'email' => CountryProfile::demoEmail('driver'),
+            'phone' => $driverPhone,
             'password' => Hash::make('password123'),
             'role' => 'driver',
             'status' => 'active',
@@ -524,30 +539,33 @@ class DatabaseSeeder extends Seeder
             'branch_id' => $branchT2->id,
             'user_id' => $driverUser->id,
             'driver_code' => 'DRV-101',
-            'name' => 'Ramesh Patil',
-            'phone' => 'xxxxx',
-            'license_number' => 'MH02 20120045892',
+            'name' => $driverName,
+            'phone' => $driverPhone,
+            'license_number' => $seedCountry . '-DL-2012-45892',
             'license_type' => 'transport',
             'license_expiry_date' => Carbon::now()->addYears(3),
-            'badge_number' => 'BOM/TR/94821',
+            'badge_number' => $hqCode . '/TR/94821',
             'badge_expiry_date' => Carbon::now()->addYears(2),
             'police_verification_status' => 'verified',
-            'daily_bata_rate' => 350.00,
-            'night_bata_rate' => 350.00,
-            'overtime_hourly_rate' => 70.00,
+            'daily_bata_rate' => CountryProfile::scaledAmount(350.00, $seedCountry),
+            'night_bata_rate' => CountryProfile::scaledAmount(350.00, $seedCountry),
+            'overtime_hourly_rate' => CountryProfile::scaledAmount(70.00, $seedCountry),
             'status' => 'available',
             'rating' => 4.95,
             'total_trips' => 142,
-            'city' => 'Mumbai',
+            'city' => $hqCity,
         ]);
 
         // 12. Customers
+        $customerName = CountryProfile::samplePerson(4, $seedCountry);
+        $customerPhone = CountryProfile::samplePhone(4, $seedCountry);
+
         $customerUser = User::create([
             'company_id' => $company->id,
             'branch_id' => $branchBandra->id,
-            'name' => 'Aditya Singhania',
-            'email' => 'customer@agracarrental.in',
-            'phone' => 'xxxxx',
+            'name' => $customerName,
+            'email' => CountryProfile::demoEmail('customer'),
+            'phone' => $customerPhone,
             'password' => Hash::make('password123'),
             'role' => 'customer',
             'status' => 'active',
@@ -558,18 +576,19 @@ class DatabaseSeeder extends Seeder
             'user_id' => $customerUser->id,
             'customer_code' => 'CUST-0001',
             'customer_type' => 'individual',
-            'name' => 'Aditya Singhania',
-            'email' => 'customer@agracarrental.in',
-            'phone' => 'xxxxx',
+            'name' => $customerName,
+            'email' => CountryProfile::demoEmail('customer'),
+            'phone' => $customerPhone,
             'gender' => 'Male',
             'date_of_birth' => '1992-05-14',
-            'address' => 'Flat 802, Ocean Crest, Worli Sea Face',
-            'city' => 'Mumbai',
-            'state' => 'Maharashtra',
-            'postal_code' => '400018',
-            'id_proof_type' => 'aadhaar',
-            'id_proof_number' => '8492-3819-2041',
-            'driving_license_number' => 'MH01 20140028911',
+            'address' => $loc0['street'],
+            'city' => $loc0['city'],
+            'state' => $loc0['state'],
+            'postal_code' => $loc0['postal_code'],
+            'country' => $loc0['country'],
+            'id_proof_type' => $seedCountry === 'IN' ? 'aadhaar' : 'national_id',
+            'id_proof_number' => 'ID-' . $seedCountry . '-8492-2041',
+            'driving_license_number' => $seedCountry . '-DL-2014-28911',
             'driving_license_expiry' => Carbon::now()->addYears(5),
             'is_dl_verified' => true,
             'status' => 'active',
@@ -579,7 +598,7 @@ class DatabaseSeeder extends Seeder
         CustomerDocument::create([
             'customer_id' => $customer1->id,
             'document_type' => 'driving_license_front',
-            'document_number' => 'MH01 20140028911',
+            'document_number' => $seedCountry . '-DL-2014-28911',
             'expiry_date' => Carbon::now()->addYears(5),
             'file_path' => 'documents/dl_sample_verified.png',
             'verification_status' => 'verified',
@@ -588,20 +607,23 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // 13. Chart of Accounts
+        $taxLabel = CountryProfile::taxLabel($seedCountry);
+        $halfTax = round($stdTaxRate / 2, 2);
+
         $accounts = [
             ['code' => '1001', 'name' => 'Cash in Hand (Counter)', 'type' => 'asset'],
-            ['code' => '1002', 'name' => 'HDFC Current Bank Account', 'type' => 'asset'],
+            ['code' => '1002', 'name' => 'Operating Current Bank Account', 'type' => 'asset'],
             ['code' => '1003', 'name' => 'Accounts Receivable (Customers)', 'type' => 'asset'],
             ['code' => '2001', 'name' => 'Customer Security Deposits Payable (Escrow)', 'type' => 'liability'],
-            ['code' => '2002', 'name' => 'CGST Output Tax Payable (9%)', 'type' => 'liability'],
-            ['code' => '2003', 'name' => 'SGST Output Tax Payable (9%)', 'type' => 'liability'],
+            ['code' => '2002', 'name' => $seedCountry === 'IN' ? "CGST Output Tax Payable ({$halfTax}%)" : "{$taxLabel} Output Tax Payable (Component 1)", 'type' => 'liability'],
+            ['code' => '2003', 'name' => $seedCountry === 'IN' ? "SGST Output Tax Payable ({$halfTax}%)" : "{$taxLabel} Output Tax Payable (Component 2)", 'type' => 'liability'],
             ['code' => '3001', 'name' => 'Share Capital / Owner Equity', 'type' => 'equity'],
             ['code' => '4001', 'name' => 'Self-Drive Vehicle Rental Income', 'type' => 'revenue'],
             ['code' => '4002', 'name' => 'Chauffeur Rental & Trip Income', 'type' => 'revenue'],
-            ['code' => '4003', 'name' => 'Excess Kilometer & Late Fee Income', 'type' => 'revenue'],
+            ['code' => '4003', 'name' => 'Excess Distance & Late Fee Income', 'type' => 'revenue'],
             ['code' => '4004', 'name' => 'Damage Recovery Income', 'type' => 'revenue'],
             ['code' => '5001', 'name' => 'Vehicle Maintenance & Spare Parts', 'type' => 'expense'],
-            ['code' => '5002', 'name' => 'Chauffeur Wages & Trip Batas', 'type' => 'expense'],
+            ['code' => '5002', 'name' => 'Chauffeur Wages & Trip Allowances', 'type' => 'expense'],
             ['code' => '5003', 'name' => 'Fleet Insurance Premiums', 'type' => 'expense'],
             ['code' => '5004', 'name' => 'Fuel & Toll Disbursements', 'type' => 'expense'],
         ];

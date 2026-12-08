@@ -40,10 +40,10 @@
                             </td>
                             <td class="px-6 py-4 text-slate-600">{{ $row['vehicle']->category->name }}</td>
                             <td class="px-6 py-4 font-semibold text-slate-800">{{ $row['total_trips'] }}</td>
-                            <td class="px-6 py-4 font-mono font-bold text-emerald-700">₹{{ number_format($row['revenue'], 2) }}</td>
-                            <td class="px-6 py-4 font-mono text-rose-600">₹{{ number_format($row['total_expenses'], 2) }}</td>
+                            <td class="px-6 py-4 font-mono font-bold text-emerald-700">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($row['revenue'], 2) }}</td>
+                            <td class="px-6 py-4 font-mono text-rose-600">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($row['total_expenses'], 2) }}</td>
                             <td class="px-6 py-4 font-mono font-bold {{ $row['net_profit'] >= 0 ? 'text-indigo-700' : 'text-rose-700' }}">
-                                ₹{{ number_format($row['net_profit'], 2) }}
+                                {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($row['net_profit'], 2) }}
                             </td>
                             <td class="px-6 py-4 text-right">
                                 <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold {{ $row['roi_percentage'] > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600' }}">

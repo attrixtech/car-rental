@@ -21,6 +21,7 @@ use App\Models\SecurityDeposit;
 use App\Models\RentalSettlement;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
+use App\Support\CountryProfile;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 
@@ -33,17 +34,20 @@ class BookingSeeder extends Seeder
             return;
         }
 
-        $branchT2 = Branch::where('code', 'AGR-HQ')->first() ?? Branch::first();
-        $branchBandra = Branch::where('code', 'BOM-BAN')->first() ?? Branch::first();
-        $branchPune = Branch::where('code', 'PNQ-HIN')->first() ?? Branch::first();
+        $seedCountry = CountryProfile::seedCode();
+        $domain = CountryProfile::brandDomain();
+        $branches = Branch::all()->values();
+        $branchT2 = $branches->get(0) ?? Branch::first();
+        $branchBandra = $branches->get(1) ?? $branchT2;
+        $branchPune = $branches->get(2) ?? $branchT2;
 
         $adminUser = User::where('role', 'super_admin')->first() ?? User::first();
         $staffUser = User::where('role', 'counter_staff')->first() ?? $adminUser;
 
-        $locT2 = PickupLocation::where('location_type', 'airport')->first() ?? PickupLocation::first();
-        $locBandra = PickupLocation::where('name', 'like', '%Bandra%')->first() ?? PickupLocation::first();
-        $locPune = PickupLocation::where('name', 'like', '%Pune%')->first() ?? PickupLocation::first();
-        $locations = [$locT2, $locBandra, $locPune];
+        $locations = PickupLocation::all()->all();
+        if (empty($locations)) {
+            return;
+        }
 
         $catHatchback = VehicleCategory::where('slug', 'hatchback')->first();
         $catSedan = VehicleCategory::where('slug', 'compact-sedan')->first();
@@ -56,231 +60,37 @@ class BookingSeeder extends Seeder
         $rtOutstation = RentalType::where('code', 'outstation')->first();
         $rtAirport = RentalType::where('code', 'airport_transfer')->first();
 
-        // 1. Create Extra Indian Customers
-        $customersData = [
-            [
-                'name' => 'Rahul Varma',
-                'email' => 'rahul.varma@tcs.com',
-                'phone' => 'xxxxx',
-                'gender' => 'Male',
-                'dob' => '1988-08-21',
-                'address' => 'A-402, Raheja Vistas, Chandivali, Powai',
-                'city' => 'Mumbai',
-                'postal_code' => '400072',
-                'aadhaar' => '4829-1920-5819',
-                'dl' => 'MH03 20100034918',
-                'customer_type' => 'corporate',
-            ],
-            [
-                'name' => 'Neha Kulkarni',
-                'email' => 'neha.kulkarni@infosys.com',
-                'phone' => 'xxxxx',
-                'gender' => 'Female',
-                'dob' => '1993-11-04',
-                'address' => 'B-12, Blue Ridge Township, Hinjewadi Phase 1',
-                'city' => 'Pune',
-                'postal_code' => '411057',
-                'aadhaar' => '3920-4819-2011',
-                'dl' => 'MH12 20150048192',
-                'customer_type' => 'individual',
-            ],
-            [
-                'name' => 'Rajesh S. Iyer',
-                'email' => 'rajesh.iyer@tatamotors.com',
-                'phone' => 'xxxxx',
-                'gender' => 'Male',
-                'dob' => '1982-04-12',
-                'address' => '14, Matunga East, Near Ruia College',
-                'city' => 'Mumbai',
-                'postal_code' => '400019',
-                'aadhaar' => '7192-3849-1029',
-                'dl' => 'MH01 20050019284',
-                'customer_type' => 'corporate',
-            ],
-            [
-                'name' => 'Ananya Sengupta',
-                'email' => 'ananya.sengupta@gmail.com',
-                'phone' => 'xxxxx',
-                'gender' => 'Female',
-                'dob' => '1995-02-18',
-                'address' => 'Tower 3, Lodha Park, Lower Parel',
-                'city' => 'Mumbai',
-                'postal_code' => '400013',
-                'aadhaar' => '8491-2019-3841',
-                'dl' => 'WB01 20170094821',
-                'customer_type' => 'individual',
-            ],
-            [
-                'name' => 'Rohan Malhotra',
-                'email' => 'rohan.malhotra@ril.com',
-                'phone' => 'xxxxx',
-                'gender' => 'Male',
-                'dob' => '1986-09-30',
-                'address' => 'Floor 18, Sea Face Chambers, Worli',
-                'city' => 'Mumbai',
-                'postal_code' => '400018',
-                'aadhaar' => '9012-3849-1024',
-                'dl' => 'DL04 20080039182',
-                'customer_type' => 'corporate',
-            ],
-            [
-                'name' => 'Priya Sundaram',
-                'email' => 'priya.sundaram@accenture.com',
-                'phone' => 'xxxxx',
-                'gender' => 'Female',
-                'dob' => '1991-07-25',
-                'address' => 'Villa 4, Hiranandani Estate, Ghodbunder Road',
-                'city' => 'Thane',
-                'postal_code' => '400607',
-                'aadhaar' => '2849-1029-4819',
-                'dl' => 'KA03 20130094812',
-                'customer_type' => 'individual',
-            ],
-            [
-                'name' => 'Amitav Banerjee',
-                'email' => 'amitav.b@hdfcbank.com',
-                'phone' => 'xxxxx',
-                'gender' => 'Male',
-                'dob' => '1984-12-15',
-                'address' => 'C-601, Kalpataru Riverside, Panvel',
-                'city' => 'Navi Mumbai',
-                'postal_code' => '410206',
-                'aadhaar' => '6719-2019-4810',
-                'dl' => 'MH46 20090029481',
-                'customer_type' => 'corporate',
-            ],
-            [
-                'name' => 'Suresh R. Patel',
-                'email' => 'suresh.patel@patelchem.com',
-                'phone' => 'xxxxx',
-                'gender' => 'Male',
-                'dob' => '1979-05-10',
-                'address' => '201, Diamond Plaza, Opera House',
-                'city' => 'Mumbai',
-                'postal_code' => '400004',
-                'aadhaar' => '5829-1029-3849',
-                'dl' => 'GJ01 20020084912',
-                'customer_type' => 'corporate',
-            ],
-            [
-                'name' => 'Deepa Krishnan',
-                'email' => 'deepa.k@wipro.com',
-                'phone' => 'xxxxx',
-                'gender' => 'Female',
-                'dob' => '1994-03-29',
-                'address' => 'Flat 503, Magarpatta City, Hadapsar',
-                'city' => 'Pune',
-                'postal_code' => '411028',
-                'aadhaar' => '1920-3849-5819',
-                'dl' => 'TN07 20160039184',
-                'customer_type' => 'individual',
-            ],
-            [
-                'name' => 'Harpreet Singh Dhillon',
-                'email' => 'harpreet.dhillon@gmail.com',
-                'phone' => 'xxxxx',
-                'gender' => 'Male',
-                'dob' => '1987-10-14',
-                'address' => 'B-804, Oberoi Springs, Andheri West',
-                'city' => 'Mumbai',
-                'postal_code' => '400053',
-                'aadhaar' => '9481-2019-3819',
-                'dl' => 'PB65 20110048192',
-                'customer_type' => 'individual',
-            ],
-            [
-                'name' => 'Gaurav Chauhan',
-                'email' => 'gaurav.chauhan@zomato.com',
-                'phone' => 'xxxxx',
-                'gender' => 'Male',
-                'dob' => '1992-06-19',
-                'address' => 'Flat 12, Koregaon Park Plaza, Lane 7',
-                'city' => 'Pune',
-                'postal_code' => '411001',
-                'aadhaar' => '8491-3819-2049',
-                'dl' => 'MH12 20140084912',
-                'customer_type' => 'individual',
-            ],
-            [
-                'name' => 'Tanvi Mathur',
-                'email' => 'tanvi.mathur@nykaa.com',
-                'phone' => 'xxxxx',
-                'gender' => 'Female',
-                'dob' => '1996-01-22',
-                'address' => 'Sea Breeze Apts, Bandra Bandstand',
-                'city' => 'Mumbai',
-                'postal_code' => '400050',
-                'aadhaar' => '4819-2049-1829',
-                'dl' => 'RJ14 20180029481',
-                'customer_type' => 'individual',
-            ],
-            [
-                'name' => 'Farhan Akhtar',
-                'email' => 'farhan.akhtar@excelent.com',
-                'phone' => 'xxxxx',
-                'gender' => 'Male',
-                'dob' => '1985-03-08',
-                'address' => 'Hill View Bungalow, Pali Hill, Bandra West',
-                'city' => 'Mumbai',
-                'postal_code' => '400050',
-                'aadhaar' => '7192-4819-2049',
-                'dl' => 'MH02 20070094819',
-                'customer_type' => 'corporate',
-            ],
-            [
-                'name' => 'Meera Nambiar',
-                'email' => 'meera.nambiar@deloitte.com',
-                'phone' => 'xxxxx',
-                'gender' => 'Female',
-                'dob' => '1990-09-11',
-                'address' => 'A-1002, Rustomjee Elements, Upper Juhu',
-                'city' => 'Mumbai',
-                'postal_code' => '400053',
-                'aadhaar' => '3920-1928-4819',
-                'dl' => 'KL07 20120039182',
-                'customer_type' => 'corporate',
-            ],
-            [
-                'name' => 'Siddharth Rao',
-                'email' => 'siddharth.rao@microsoft.com',
-                'phone' => 'xxxxx',
-                'gender' => 'Male',
-                'dob' => '1989-12-03',
-                'address' => 'Floor 15, Vasant Oasis, Marol, Andheri East',
-                'city' => 'Mumbai',
-                'postal_code' => '400059',
-                'aadhaar' => '8491-1029-3819',
-                'dl' => 'TS09 20130084912',
-                'customer_type' => 'corporate',
-            ],
-        ];
-
+        // 1. Create Country-Localized Sample Customers
         $customers = [];
-        // Add existing customer
         $existingCust = Customer::first();
         if ($existingCust) {
             $customers[] = $existingCust;
         }
 
-        foreach ($customersData as $index => $cData) {
+        for ($index = 0; $index < 12; $index++) {
+            $personName = CountryProfile::samplePerson($index, $seedCountry);
+            $locData = CountryProfile::sampleLocation($index, $seedCountry);
+            $slugEmail = Str::slug($personName, '.') . '.' . ($index + 1) . '@' . $domain;
+            $dlNumber = $seedCountry . '-DL-' . (2010 + ($index % 9)) . '-' . str_pad((string) (10000 + $index * 137), 5, '0', STR_PAD_LEFT);
+
             $cust = Customer::firstOrCreate(
-                ['email' => $cData['email']],
+                ['email' => $slugEmail],
                 [
                     'company_id' => $company->id,
-                    'customer_code' => 'CUST-' . str_pad($index + 2, 4, '0', STR_PAD_LEFT),
-                    'customer_type' => $cData['customer_type'],
-                    'name' => $cData['name'],
-                    'phone' => $cData['phone'],
-                    'gender' => $cData['gender'],
-                    'date_of_birth' => $cData['dob'],
-                    'address' => $cData['address'],
-                    'city' => $cData['city'],
-                    'state' => 'Maharashtra',
-                    'postal_code' => $cData['postal_code'],
-                    'country' => 'India',
-                    'id_proof_type' => 'aadhaar',
-                    'id_proof_number' => $cData['aadhaar'],
-                    'driving_license_number' => $cData['dl'],
+                    'customer_code' => 'CUST-' . str_pad((string) ($index + 2), 4, '0', STR_PAD_LEFT),
+                    'customer_type' => $index % 2 === 0 ? 'corporate' : 'individual',
+                    'name' => $personName,
+                    'phone' => CountryProfile::samplePhone($index, $seedCountry),
+                    'gender' => $index % 2 === 0 ? 'Male' : 'Female',
+                    'date_of_birth' => Carbon::now()->subYears(26 + ($index % 15))->subDays($index * 17)->toDateString(),
+                    'address' => $locData['street'],
+                    'city' => $locData['city'],
+                    'state' => $locData['state'],
+                    'postal_code' => $locData['postal_code'],
+                    'country' => $locData['country'],
+                    'id_proof_type' => $seedCountry === 'IN' ? 'aadhaar' : 'national_id',
+                    'id_proof_number' => 'ID-' . $seedCountry . '-' . (4000 + $index * 111) . '-' . (1000 + $index * 73),
+                    'driving_license_number' => $dlNumber,
                     'driving_license_expiry' => Carbon::now()->addYears(rand(2, 6)),
                     'is_dl_verified' => true,
                     'status' => 'active',
@@ -291,9 +101,9 @@ class BookingSeeder extends Seeder
             CustomerDocument::firstOrCreate(
                 ['customer_id' => $cust->id, 'document_type' => 'driving_license_front'],
                 [
-                    'document_number' => $cData['dl'],
+                    'document_number' => $dlNumber,
                     'expiry_date' => Carbon::now()->addYears(4),
-                    'file_path' => 'documents/dl_' . Str::slug($cData['name']) . '.png',
+                    'file_path' => 'documents/dl_' . Str::slug($personName) . '.png',
                     'verification_status' => 'verified',
                     'verified_by' => $adminUser->id,
                     'verified_at' => Carbon::now()->subMonths(rand(1, 12)),
@@ -304,81 +114,31 @@ class BookingSeeder extends Seeder
         }
 
         // 2. Create Extra Drivers
-        $driversData = [
-            [
-                'code' => 'DRV-102',
-                'name' => 'Santosh G. More',
-                'phone' => 'xxxxx',
-                'license' => 'MH02 20100084912',
-                'badge' => 'BOM/TR/84912',
-                'city' => 'Mumbai',
-                'rating' => 4.92,
-                'trips' => 184,
-            ],
-            [
-                'code' => 'DRV-103',
-                'name' => 'Ganesh S. Shinde',
-                'phone' => 'xxxxx',
-                'license' => 'MH12 20130094812',
-                'badge' => 'PNQ/TR/39182',
-                'city' => 'Pune',
-                'rating' => 4.88,
-                'trips' => 152,
-            ],
-            [
-                'code' => 'DRV-104',
-                'name' => 'Abdul Karim Khan',
-                'phone' => 'xxxxx',
-                'license' => 'MH03 20080039182',
-                'badge' => 'BOM/TR/19284',
-                'city' => 'Mumbai',
-                'rating' => 4.97,
-                'trips' => 220,
-            ],
-            [
-                'code' => 'DRV-105',
-                'name' => 'Sunil B. Jadhav',
-                'phone' => 'xxxxx',
-                'license' => 'MH04 20140028491',
-                'badge' => 'THN/TR/58192',
-                'city' => 'Thane',
-                'rating' => 4.85,
-                'trips' => 110,
-            ],
-            [
-                'code' => 'DRV-106',
-                'name' => 'Mahendra Yadav',
-                'phone' => 'xxxxx',
-                'license' => 'MH01 20110048192',
-                'badge' => 'BOM/TR/48192',
-                'city' => 'Mumbai',
-                'rating' => 4.90,
-                'trips' => 165,
-            ],
-        ];
-
         $drivers = Driver::all()->all();
-        foreach ($driversData as $dData) {
+        for ($dIdx = 0; $dIdx < 5; $dIdx++) {
+            $dLoc = CountryProfile::sampleLocation($dIdx, $seedCountry);
+            $cityCode = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $dLoc['city']) ?: 'DRV', 0, 3));
+            $driverCode = 'DRV-' . (102 + $dIdx);
             $driver = Driver::firstOrCreate(
-                ['driver_code' => $dData['code']],
+                ['driver_code' => $driverCode],
                 [
                     'company_id' => $company->id,
-                    'branch_id' => $dData['city'] === 'Pune' ? $branchPune->id : $branchT2->id,
-                    'name' => $dData['name'],
-                    'phone' => $dData['phone'],
-                    'license_number' => $dData['license'],
+                    'branch_id' => $dIdx % 2 === 0 ? $branchT2->id : $branchPune->id,
+                    'name' => CountryProfile::samplePerson($dIdx + 5, $seedCountry),
+                    'phone' => CountryProfile::samplePhone($dIdx + 2, $seedCountry),
+                    'license_number' => $seedCountry . '-TR-' . (2010 + $dIdx) . '-' . (84912 + $dIdx * 101),
                     'license_type' => 'transport',
                     'license_expiry_date' => Carbon::now()->addYears(3),
-                    'badge_number' => $dData['badge'],
+                    'badge_number' => $cityCode . '/TR/' . (84912 + $dIdx * 111),
                     'badge_expiry_date' => Carbon::now()->addYears(2),
                     'police_verification_status' => 'verified',
-                    'daily_bata_rate' => 350.00,
-                    'night_bata_rate' => 350.00,
-                    'overtime_hourly_rate' => 70.00,
+                    'daily_bata_rate' => CountryProfile::scaledAmount(350.00, $seedCountry),
+                    'night_bata_rate' => CountryProfile::scaledAmount(350.00, $seedCountry),
+                    'overtime_hourly_rate' => CountryProfile::scaledAmount(70.00, $seedCountry),
                     'status' => 'available',
-                    'rating' => $dData['rating'],
-                    'total_trips' => $dData['trips'],
-                    'city' => $dData['city'],
+                    'rating' => round(4.85 + ($dIdx * 0.03), 2),
+                    'total_trips' => 110 + ($dIdx * 28),
+                    'city' => $dLoc['city'],
                 ]
             );
             $drivers[] = $driver;
@@ -386,37 +146,34 @@ class BookingSeeder extends Seeder
 
         // Vehicles reference
         $vehicles = Vehicle::all()->keyBy('id');
-        // Vehicle 1: Swift ZXi (Hatchback) - DO NOT assign near-future dates to keep availability test clean
-        // Vehicle 2: Dzire VXi (Sedan)
-        // Vehicle 3: Scorpio-N Z8L (Compact SUV)
-        // Vehicle 4: Innova Crysta (MUV)
-        // Vehicle 5: BMW 330Li (Luxury)
-        // Vehicle 6: Innova Hycross (MUV)
+
+        $city0 = CountryProfile::sampleLocation(0, $seedCountry)['city'];
+        $city1 = CountryProfile::sampleLocation(1, $seedCountry)['city'];
+        $city2 = CountryProfile::sampleLocation(2, $seedCountry)['city'];
+        $company0 = CountryProfile::sampleCompany(0, $seedCountry);
+        $company1 = CountryProfile::sampleCompany(1, $seedCountry);
 
         $tripNotes = [
-            'Lonavala Weekend Getaway with family & scenic ghats',
-            'Corporate executives airport transit to BKC Grand Hyatt',
-            'Pune IT Park Client Meeting & business conference',
-            'Alibaug Coastal Roadtrip via Atal Setu MTHL',
-            'Shirdi Sai Baba Temple 3-day pilgrimage outstation round trip',
-            'Wedding entourage luxury chauffeur service at Taj Lands End',
-            'CSMIA T2 Arrival pickup - Indigo Flight 6E-204',
-            'Mahabaleshwar & Panchgani hill station weekend holiday',
-            'VIP delegation airport transfer - Air India Flight AI-645',
-            'Film crew production equipment transit to Film City Goregaon',
-            'Navi Mumbai MIDC industrial site client audit trip',
-            'Dadar to Pune Koregaon Park executive outstation travel',
-            'CSMIA T2 International Terminal drop - Emirates EK-501',
-            'South Mumbai Heritage architectural tour & client dinner',
-            'Lavasa Lake City corporate offsite trip',
-            'Igatpuri & Nashik Wine Valley 2-day self-drive tour',
-            'Goa coastal expressway monsoon drive',
-            'CSMIA T2 Arrival pickup - Akasa Air QP-1302',
-            'Bandra Kurla Complex (BKC) to Pune Shivaji Nagar round trip',
-            'Corporate VIP pickup from JW Marriott Juhu to CSMIA T2',
+            "Weekend family getaway from {$city0} to {$city1}",
+            "Corporate executives airport transit for {$company0}",
+            "Business conference & client meeting in {$city1}",
+            "Inter-city highway round trip ({$city0} - {$city2})",
+            "3-day outstation chauffeur round trip",
+            "VIP executive chauffeur service for {$company1}",
+            "International airport terminal arrival pickup",
+            "Scenic weekend self-drive road trip",
+            "VIP delegation airport transfer",
+            "Production crew equipment transit across {$city0}",
+            "Industrial site client audit trip in {$city2}",
+            "Executive outstation travel to {$city1}",
+            "International terminal departure drop-off",
+            "City heritage tour & client dinner",
+            "Corporate offsite retreat transport",
         ];
 
-        $flightNumbers = ['6E-204', '6E-512', 'AI-645', 'AI-802', 'UK-992', 'UK-855', 'QP-1302', 'SG-291'];
+        $flightNumbers = ['FL-204', 'FL-512', 'AA-645', 'BA-802', 'EK-501', 'LH-855', 'SQ-302', 'QR-291'];
+        $dailyBata = CountryProfile::scaledAmount(350.00, $seedCountry);
+        $placeOfSupply = CountryProfile::state($seedCountry);
 
         // Define a comprehensive list of 60 realistic bookings
         // 1. SETTLED (25 bookings - past completed trips with complete invoices & deposit refunds)
@@ -448,7 +205,7 @@ class BookingSeeder extends Seeder
             $driver = $rentalType->is_chauffeur_included ? $drivers[array_rand($drivers)] : null;
 
             $baseAmount = (float) $category->base_daily_rate * $durationDays;
-            $driverAllowance = $rentalType->is_chauffeur_included ? (350 * $durationDays) : 0;
+            $driverAllowance = $rentalType->is_chauffeur_included ? ($dailyBata * $durationDays) : 0;
             $taxRate = $rentalType->gst_rate_percent;
             $taxAmount = round(($baseAmount + $driverAllowance) * ($taxRate / 100), 2);
             $totalAmount = $baseAmount + $driverAllowance + $taxAmount;
@@ -595,7 +352,7 @@ class BookingSeeder extends Seeder
                     'invoice_number' => 'INV-2026-S' . str_pad($i, 4, '0', STR_PAD_LEFT),
                     'invoice_date' => $return->toDateString(),
                     'due_date' => $return->toDateString(),
-                    'place_of_supply' => 'Maharashtra (27)',
+                    'place_of_supply' => $placeOfSupply,
                     'subtotal' => $baseAmount + $driverAllowance,
                     'discount_amount' => 0.00,
                     'taxable_amount' => $baseAmount + $driverAllowance,
@@ -642,7 +399,7 @@ class BookingSeeder extends Seeder
             $driver = $rentalType->is_chauffeur_included ? $drivers[array_rand($drivers)] : null;
 
             $baseAmount = (float) $category->base_daily_rate * 2;
-            $driverAllowance = $rentalType->is_chauffeur_included ? 700 : 0;
+            $driverAllowance = $rentalType->is_chauffeur_included ? ($dailyBata * 2) : 0;
             $taxRate = $rentalType->gst_rate_percent;
             $taxAmount = round(($baseAmount + $driverAllowance) * ($taxRate / 100), 2);
             $totalAmount = $baseAmount + $driverAllowance + $taxAmount;
@@ -737,7 +494,7 @@ class BookingSeeder extends Seeder
             $driver = $rentalType->is_chauffeur_included ? $drivers[array_rand($drivers)] : null;
 
             $baseAmount = (float) $category->base_daily_rate * 2;
-            $driverAllowance = $rentalType->is_chauffeur_included ? 700 : 0;
+            $driverAllowance = $rentalType->is_chauffeur_included ? ($dailyBata * 2) : 0;
             $taxRate = $rentalType->gst_rate_percent;
             $taxAmount = round(($baseAmount + $driverAllowance) * ($taxRate / 100), 2);
             $totalAmount = $baseAmount + $driverAllowance + $taxAmount;
@@ -834,7 +591,7 @@ class BookingSeeder extends Seeder
 
             $durationDays = 2;
             $baseAmount = (float) $category->base_daily_rate * $durationDays;
-            $driverAllowance = $rentalType->is_chauffeur_included ? 700 : 0;
+            $driverAllowance = $rentalType->is_chauffeur_included ? ($dailyBata * 2) : 0;
             $taxRate = $rentalType->gst_rate_percent;
             $taxAmount = round(($baseAmount + $driverAllowance) * ($taxRate / 100), 2);
             $totalAmount = $baseAmount + $driverAllowance + $taxAmount;
@@ -896,7 +653,7 @@ class BookingSeeder extends Seeder
 
             $durationDays = 3;
             $baseAmount = (float) $category->base_daily_rate * $durationDays;
-            $driverAllowance = $rentalType->is_chauffeur_included ? (350 * $durationDays) : 0;
+            $driverAllowance = $rentalType->is_chauffeur_included ? ($dailyBata * $durationDays) : 0;
             $taxRate = $rentalType->gst_rate_percent;
             $taxAmount = round(($baseAmount + $driverAllowance) * ($taxRate / 100), 2);
             $totalAmount = $baseAmount + $driverAllowance + $taxAmount;
@@ -946,6 +703,10 @@ class BookingSeeder extends Seeder
 
             $bookingNum = 'BK-2026-X' . str_pad($i, 4, '0', STR_PAD_LEFT);
 
+            $cancelBase = CountryProfile::scaledAmount(4800.00, $seedCountry);
+            $cancelTax = round($cancelBase * ($rtSelfDrive->gst_rate_percent / 100), 2);
+            $cancelTotal = $cancelBase + $cancelTax;
+
             $b = Booking::firstOrCreate(
                 ['booking_number' => $bookingNum],
                 [
@@ -962,12 +723,12 @@ class BookingSeeder extends Seeder
                     'return_datetime' => $return,
                     'booking_status' => 'cancelled',
                     'booking_source' => 'phone',
-                    'base_rental_amount' => 4800.00,
+                    'base_rental_amount' => $cancelBase,
                     'driver_allowance_amount' => 0.00,
                     'discount_amount' => 0.00,
-                    'tax_amount' => 864.00,
-                    'total_estimated_amount' => 5664.00,
-                    'security_deposit_amount' => 5000.00,
+                    'tax_amount' => $cancelTax,
+                    'total_estimated_amount' => $cancelTotal,
+                    'security_deposit_amount' => CountryProfile::scaledAmount(5000.00, $seedCountry),
                     'notes' => 'Flight cancelled by airline; customer requested cancellation.',
                     'created_by' => $staffUser->id,
                 ]
@@ -979,7 +740,7 @@ class BookingSeeder extends Seeder
                     'cancelled_by' => $staffUser->id,
                     'reason' => 'Customer travel schedule change due to flight cancellation.',
                     'cancellation_fee' => 0.00,
-                    'refund_amount' => 5664.00,
+                    'refund_amount' => $cancelTotal,
                     'refund_status' => 'processed',
                     'created_at' => now(),
                     'updated_at' => now(),

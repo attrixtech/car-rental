@@ -38,7 +38,7 @@
                                 <div class="flex justify-between text-[11px]">
                                     <span class="text-slate-700">{{ $line->account->account_name }}</span>
                                     <span class="font-mono">
-                                        {{ $line->debit > 0 ? 'Dr ₹' . number_format($line->debit, 2) : 'Cr ₹' . number_format($line->credit, 2) }}
+                                        {{ $line->debit > 0 ? 'Dr ' . \App\Support\CountryProfile::currencySymbol() . number_format($line->debit, 2) : 'Cr ' . \App\Support\CountryProfile::currencySymbol() . number_format($line->credit, 2) }}
                                     </span>
                                 </div>
                             @endforeach

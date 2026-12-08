@@ -46,7 +46,7 @@
             <div>
                 <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Escrow Deposits Held</p>
                 <div class="flex items-baseline space-x-2 mt-1">
-                    <h3 class="text-2xl font-bold text-slate-900">₹{{ number_format($activeDepositsHeld, 0) }}</h3>
+                    <h3 class="text-2xl font-bold text-slate-900">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($activeDepositsHeld, 0) }}</h3>
                 </div>
                 <p class="text-[11px] text-amber-600 font-medium mt-1">Segregated Escrow Liability</p>
             </div>
@@ -60,9 +60,9 @@
             <div>
                 <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Revenue Settled</p>
                 <div class="flex items-baseline space-x-2 mt-1">
-                    <h3 class="text-2xl font-bold text-slate-900">₹{{ number_format($totalRevenue, 0) }}</h3>
+                    <h3 class="text-2xl font-bold text-slate-900">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($totalRevenue, 0) }}</h3>
                 </div>
-                <p class="text-[11px] text-slate-400 mt-1">Pending: ₹{{ number_format($pendingReceivables, 0) }}</p>
+                <p class="text-[11px] text-slate-400 mt-1">Pending: {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($pendingReceivables, 0) }}</p>
             </div>
             <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
@@ -175,7 +175,7 @@
                                 </span>
                             </td>
                             <td class="px-6 py-3.5 font-semibold text-slate-900">
-                                ₹{{ number_format($b->total_estimated_amount, 0) }}
+                                {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($b->total_estimated_amount, 0) }}
                             </td>
                             <td class="px-6 py-3.5 text-right space-x-2">
                                 @if ($b->booking_status === 'allocated' || ($b->booking_status === 'confirmed' && $b->assigned_vehicle_id))

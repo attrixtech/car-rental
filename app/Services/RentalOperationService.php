@@ -92,11 +92,11 @@ class RentalOperationService
             $fuelShortfallUnits = max(0, $fuelStart - $fuelEnd); // in 1/8 units
             $tankCapacity = (float) ($booking->assignedVehicle->fuel_tank_capacity ?? 45.00);
             $fuelShortfallLitres = ($fuelShortfallUnits / 8.0) * $tankCapacity;
-            $fuelPricePerLitre = 105.00; // Diesel/Petrol standard price in INR
+            $fuelPricePerLitre = \App\Support\CountryProfile::scaledAmount(105.00); // Standard fuel price per litre
             $fuelShortfallCharge = round(($fuelShortfallLitres * $fuelPricePerLitre), 2);
 
             // Cleaning Fee
-            $cleaningFee = !empty($data['cleaning_required']) ? 500.00 : 0.00;
+            $cleaningFee = !empty($data['cleaning_required']) ? \App\Support\CountryProfile::scaledAmount(500.00) : 0.00;
 
             // Damage Reports
             $damageChargeTotal = 0.00;
@@ -155,7 +155,8 @@ class RentalOperationService
             $totalAdditionalCharges = $excessKmCharge + $lateHourCharge + $fuelShortfallCharge + $cleaningFee + $damageChargeTotal;
             
             // Tax on additional charges
-            $additionalTax = round($totalAdditionalCharges * 0.18, 2);
+            $additionalTaxRate = (float) ($booking->rentalType?->gst_rate_percent ?? \App\Support\CountryProfile::taxRate()) / 100;
+            $additionalTax = round($totalAdditionalCharges * $additionalTaxRate, 2);
             $grossFinal = $baseRental + $taxAmount + $totalAdditionalCharges + $additionalTax;
 
             $deposit = $booking->deposit;
